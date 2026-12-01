@@ -333,6 +333,15 @@ main{padding:16px 28px}.top{margin-bottom:12px}
 .sech .cnt{background:var(--soft);color:var(--pr);border-radius:99px;padding:1px 9px;font-size:12px}
 .cols.fit .lst .empty{padding:14px}
 @media(max-width:820px){.cols.fit>.lc{height:auto;min-height:0}.cols.fit .lc>.card:first-child .lst{flex:none;max-height:440px}}
+
+/* ===== kolom cari akun lebih kecil ===== */
+.tbh{padding:12px 20px;font-size:17px}.tbh>svg{width:24px;height:24px}
+.srch{width:min(200px,100%);margin-left:auto}
+.srch input{height:32px;font-size:13px;font-weight:500;padding:0 12px 0 34px}
+.srch svg{left:11px;top:8px;width:16px;height:16px}
+/* ===== Telegram di jendela profil ===== */
+.tgb{border-top:1px solid var(--bd);margin-top:16px;padding-top:14px;text-align:left}.tgb h2{font-size:16px;margin:0 0 6px}.tgb .sub{margin:0 0 10px;font-size:13px}.tgb code{background:var(--bg);border-radius:6px;padding:2px 6px}
+.tgb a.btn{display:inline-block;text-decoration:none}
 </style>
 </head>
 <body>
@@ -657,7 +666,7 @@ const durHead=t=>`<div class="ah"><h2><span style="color:var(--pr)">${ic('cal')}
 function durCard(){
   if(S.me.role!=='intern'){
     const us=S.users.filter(u=>u.role==='intern'&&(S.me.role==='admin'||u.mentorId===S.me.id));
-    return `<div class="card">${durHead('Durasi Magang'+(S.me.role==='mentor'?' Anak Bimbingan':''))}<div class="dscroll">${us.map(u=>{const s=span(u),f=S.fb.find(x=>x.internId===u.id);return `<div class="dr"><div class="drh"><b>${esc(u.name)}</b>${f?`<button class="btn gh sm" data-a="fbview" data-id="${f.id}">💬 Pesan & kesan</button>`:''}</div>${s?`<div class="meta">${fmtD(u.pStart)} – ${fmtD(u.pEnd)}</div><div class="pgb"><i style="width:${s.p}%"></i></div><div class="pgh" style="margin:4px 0 0"><span>${stateTxt(s)}</span><b>${s.p}%</b></div>`:'<div class="meta">Periode belum diatur</div>'}</div>`}).join('')||'<div class="empty">Belum ada anak magang</div>'}</div></div>`;
+    return `<div class="card">${durHead('Durasi Magang'+(S.me.role==='mentor'?' Anak Bimbingan':''))}<div class="dscroll">${us.map(u=>{const s=span(u),f=S.fb.find(x=>x.internId===u.id);return `<div class="dr"><div class="drh"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span data-a="pview" data-id="${u.id}" style="cursor:zoom-in;display:flex" title="Lihat foto profil">${av(u.id)}</span><b>${esc(u.name)}</b></span>${f?`<button class="btn gh sm" data-a="fbview" data-id="${f.id}">💬 Pesan & kesan</button>`:''}</div>${s?`<div class="meta">${fmtD(u.pStart)} – ${fmtD(u.pEnd)}</div><div class="pgb"><i style="width:${s.p}%"></i></div><div class="pgh" style="margin:4px 0 0"><span>${stateTxt(s)}</span><b>${s.p}%</b></div>`:'<div class="meta">Periode belum diatur</div>'}</div>`}).join('')||'<div class="empty">Belum ada anak magang</div>'}</div></div>`;
   }
   const u=S.me,s=span(u);
   if(!s)return `<div class="card">${durHead('Durasi Magang')}<div class="empty">Periode magang belum diatur oleh Admin</div></div>`;
@@ -911,6 +920,50 @@ function mentorList(l){
   const hd=(t,n)=>`<div class="sech">${t}<span class="cnt">${n}</span></div>`;
   return `<div class="lst">${hd('Menunggu persetujuan',pend.length)}${rw(pend)||'<div class="empty">Semua sudah direview 🎉</div>'}${hd('Riwayat persetujuan',hist.length)}${rw(hist)||'<div class="empty">Belum ada riwayat persetujuan</div>'}</div>`;
 }
+
+
+/* ---------- Telegram (khusus Mentor & Admin) ---------- */
+async function tgApi(action){
+  const r=await fetch('/api/tg-link',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Gagal');return j;
+}
+async function tgLoad(){
+  if(!S.me||S.me.role==='intern')return;
+  try{S.tg=Object.assign({},S.tg,await tgApi('status'))}catch(x){S.tg={err:1}}
+  if(S.modal==='prof')render();
+}
+function tgPoll(){
+  clearTimeout(S.tgT);
+  S.tgT=setTimeout(async()=>{
+    if(S.modal!=='prof'||!S.tg||!S.tg.code)return;
+    try{const j=await tgApi('status');if(j.linked){S.tg={...S.tg,...j,code:null};toast('Telegram terhubung ✔');render();return}}catch(x){}
+    tgPoll();
+  },3000);
+}
+function tgBlock(){
+  if(S.me.role==='intern')return '';
+  const t=S.tg;let b;
+  if(!t)b='<p class="sub">Memuat…</p>';
+  else if(t.err)b='<p class="sub">Gagal memuat status Telegram.</p>';
+  else if(!t.enabled)b='<p class="sub">Bot Telegram belum diatur di server. Lihat README (variabel TELEGRAM_*).</p>';
+  else if(t.linked)b=`<p class="sub">✅ Terhubung. ${S.me.role==='mentor'?'Kegiatan baru dari anak bimbingan Anda masuk ke Telegram lengkap dengan foto, dan bisa disetujui, ditolak, atau diberi catatan dari sana.':'Anda memantau setiap kegiatan baru dan keputusan mentor lewat Telegram.'}</p><button class="btn gh sm" data-a="tgunlink">Putuskan Telegram</button>`;
+  else if(t.code)b=`<p class="sub">Klik tombol di bawah, lalu tekan <b>Start</b> di Telegram. Halaman ini akan otomatis berubah saat tersambung.</p><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Buka Telegram</a><p class="sub" style="margin-top:8px">Atau kirim ke bot: <code>/start ${esc(t.code)}</code> (berlaku 10 menit)</p>`;
+  else b='<p class="sub">Terima notifikasi kegiatan anak magang beserta foto dokumentasinya lewat bot Telegram.</p><button class="btn" data-a="tgcode">Hubungkan Telegram</button>';
+  const adm=S.me.role==='admin'&&t&&t.enabled?'<div style="margin-top:10px"><button class="btn gh sm" data-a="tgsetup">Aktifkan / perbarui bot (sekali saja)</button></div>':'';
+  return `<div class="tgb"><h2>✈️ Notifikasi Telegram</h2>${b}${adm}</div>`;
+}
+function profModal(){
+  return `<div class="mdl"><div class="card mb" style="max-width:440px;text-align:center"><h2>Foto Profil</h2><p class="sub">${esc(S.me.name)} · ${ROLE[S.me.role]}</p><div class="av big" id="pvav">${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:ic('user')}</div><input id="pf" type="file" accept="image/*"><div class="rb" style="justify-content:center"><button class="btn" data-a="psave">Simpan foto</button>${S.me.photo?'<button class="btn gh" data-a="prm">Hapus foto</button>':''}<button class="btn gh" data-a="mclose">Tutup</button></div>${tgBlock()}</div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  try{
+    if(a==='prof')tgLoad();
+    else if(a==='tgcode'){t.disabled=true;const j=await tgApi('code');S.tg={...S.tg,linked:false,code:j.code,url:j.url};render();tgPoll()}
+    else if(a==='tgunlink'){t.disabled=true;await tgApi('unlink');S.tg={...S.tg,linked:false,code:null};toast('Telegram diputuskan');render()}
+    else if(a==='tgsetup'){t.disabled=true;await tgApi('setup');toast('Bot Telegram aktif ✔');t.disabled=false}
+  }catch(x){toast(x.message||'Gagal');render()}
+});
 
 boot();
 </script>
