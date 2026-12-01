@@ -1160,9 +1160,9 @@ ${vids.length?`<div class="vd">${vids.map((m,j)=>`<a href="${esc(m.url)}">Video 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--a);font-size:9.5pt;line-height:1.5;background:#e9ebef}
-@page{size:A4;margin:17mm 16mm 16mm;
-@top-left{content:"Laporan Kegiatan Harian  ·  ${cs(me.name)}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:3mm}
-@top-right{content:"Program Magang ${YR}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:3mm}
+@page{size:A4;margin:25mm 16mm 16mm;
+@top-left{content:"Laporan Kegiatan Harian  ·  ${cs(me.name)}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:8mm}
+@top-right{content:"Program Magang ${YR}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:8mm}
 @bottom-left{content:"PT Telkom Witel Yogya Jateng Selatan";font:7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2}
 @bottom-right{content:"Halaman " counter(page);font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#64748b}}
 @page cover{size:A4;margin:0}
@@ -1246,12 +1246,12 @@ body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(-
 .nt{margin-top:1.4mm;font-size:8.3pt;color:#475569;overflow-wrap:anywhere;white-space:pre-wrap}.nt b{color:var(--p);font-weight:700}
 .ph{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin-top:2mm}.ph img{display:block;width:100%;height:19mm;object-fit:cover;border-radius:1.2mm}
 .vd{margin-top:1.6mm;display:flex;gap:3mm;flex-wrap:wrap;font-size:7.8pt}.vd a{color:var(--p);font-weight:600}
-.sign{margin-top:9mm;break-inside:avoid;page-break-inside:avoid}
+.sign{margin-top:18mm;break-inside:avoid;page-break-inside:avoid}
 .sign>p{text-align:right;font-size:9.5pt;margin-bottom:4mm}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:14mm;text-align:center}
 .sg p{font-size:9.5pt;min-height:10mm}.sg .ln{height:22mm}.sg b{display:block;border-top:.3mm solid var(--a);padding-top:2mm;font-size:10pt}.sg small{display:block;color:var(--mu);font-size:8pt}
 .endn{margin-top:7mm;text-align:center;font-size:7.5pt;color:#9aa3b2}
-@media screen{body{padding:0 0 14px}.cover{margin-top:14px;margin-bottom:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}.paper{background:#fff;padding:17mm 16mm 16mm;margin-bottom:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}.pb{margin-top:10mm}}
+@media screen{body{padding:0 0 14px}.cover{margin-top:14px;margin-bottom:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}.paper{background:#fff;padding:20mm 16mm 16mm;margin-bottom:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}.pb{margin-top:10mm}}
 @media print{body{background:#fff}.tb{display:none}.paper{width:auto;margin:0}.cover{margin:0}}`;
   const empty=!l.length;
   const summary=r.sum&&!empty?`<h2 class="sec"><i>1</i>Ringkasan Kegiatan</h2>
