@@ -5,18 +5,6 @@
   var POLL_MS = 8000;
   var subs = [], uid = null, setup = false, inflight = null, timer = null;
 
-  // Dibuka dari menu bot Telegram: Telegram menyertakan #tgWebAppData=... -> masuk otomatis tanpa sandi.
-  var pre = null;
-  try {
-    var tgd = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
-    if (tgd) {
-      pre = fetch('/api/tg-webapp', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin', body: JSON.stringify({ initData: tgd }) }).catch(function () {});
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-      try { if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } } catch (e) {}
-    }
-  } catch (e) {}
-
   function api(url, body) {
     return fetch(url, {
       method: body ? 'POST' : 'GET',
@@ -53,8 +41,7 @@
 
   function poll(force) {
     if (inflight) return force ? inflight.then(function () { return poll(false); }) : inflight;
-    var gate = pre; pre = null;
-    inflight = Promise.resolve(gate).then(function () { return api('/api/sync'); }).then(function (j) {
+    inflight = api('/api/sync').then(function (j) {
       uid = j.auth ? j.me : null; setup = !!j.setup;
       var data = j.data || {};
       subs.forEach(function (s) { deliver(s, data[s.name] || []); });

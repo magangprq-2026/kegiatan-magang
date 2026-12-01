@@ -47,13 +47,13 @@ rincian kegiatan (sama seperti di dashboard) beserta foto/video dokumentasinya. 
 
 Tidak ada tabel baru: data tautan disimpan di tabel `docs` (koleksi `tg` dan `tgcode`) dan tidak pernah dikirim ke browser.
 
-### Buka dashboard dari Telegram tanpa login
-Setelah akun Mentor/Admin terhubung ke bot, ada tombol menu **📊 Dashboard** di chat bot (di samping kolom ketik), perintah `/dashboard`,
-dan tombol **Buka Dashboard** di pesan kegiatan. Menekannya langsung membuka dashboard dalam keadaan sudah masuk, tanpa username/sandi.
+### Buka dashboard dari Telegram (di browser, tanpa login)
+Mentor/Admin yang sudah menghubungkan Telegram dapat mengetik `/dashboard` (ada di menu "/" bot) atau menekan tombol **📊 Buka Dashboard**
+di pesan kegiatan. Bot membalas tombol **🌐 Buka di Browser**; dashboard terbuka di browser dan langsung masuk tanpa username/sandi.
 
-- Keamanan: Telegram menandatangani identitas pengguna (`initData`, HMAC dengan token bot). Server memverifikasinya (maks. 24 jam) lalu
-  mencocokkannya dengan akun yang sudah dihubungkan. Tidak ada token/sandi di URL, jadi tautan tidak bisa dibagikan atau dipakai orang lain.
-- Pasang sekali: Admin klik **Aktifkan / perbarui bot** lagi (memasang tombol menu dan menyimpan alamat situs). Opsional: isi `APP_URL`
-  (mis. `https://magang.contoh.com`) di Environment Variables bila memakai domain sendiri.
-- Berjalan di aplikasi Telegram (HP & desktop). Telegram Web di browser belum didukung karena dashboard melarang ditampilkan dalam iframe.
-
+- Keamanan: tautan berisi token acak 256-bit, **sekali pakai dan berlaku 5 menit**; yang disimpan di database hanya hash-nya.
+  Halaman penukaran memakai JavaScript agar pratinjau tautan oleh Telegram tidak menghabiskan token. Jangan teruskan tautan ke orang lain.
+- Pasang sekali: Admin klik **Aktifkan / perbarui bot** lagi (menyimpan alamat situs dan menambah perintah `/dashboard`).
+  Opsional: isi `APP_URL` (mis. `https://magang.contoh.com`) di Environment Variables bila memakai domain sendiri.
+- Telegram dapat membuka tautan di browser internalnya (pengaturan "Open links in in-app browser" di Telegram). Untuk browser biasa,
+  matikan opsi itu atau pilih "Buka di browser" dari menu ⋮ pada halaman.

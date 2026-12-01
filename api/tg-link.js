@@ -1,7 +1,7 @@
 // Dipanggil dari dashboard: status koneksi, buat kode, putuskan, dan (admin) aktifkan webhook.
 import { currentUser } from '../lib/auth.js';
 import { store } from '../lib/store.js';
-import { createCode, tg, appUrl } from '../lib/telegram.js';
+import { createCode, tg } from '../lib/telegram.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -29,10 +29,9 @@ export default async function handler(req, res) {
       if (!r.ok) return res.status(400).json({ error: 'Gagal mengaktifkan bot: ' + (r.description || 'periksa token') });
       // Simpan alamat dashboard untuk tombol Mini App, lalu pasang tombol menu "Dashboard" di semua chat bot.
       await store.replace('cfg', 'host', { host: `https://${host}` });
-      const url = (await appUrl()) || `https://${host}`;
-      await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: '📊 Dashboard', web_app: { url } } });
+      await tg('setChatMenuButton', { menu_button: { type: 'commands' } }); // menu "/" berisi /dashboard
       await tg('setMyCommands', { commands: [
-        { command: 'dashboard', description: 'Buka dashboard (tanpa login)' },
+        { command: 'dashboard', description: 'Buka dashboard di browser (tanpa login)' },
         { command: 'start', description: 'Hubungkan akun' }, { command: 'unlink', description: 'Putuskan akun' }, { command: 'bantuan', description: 'Bantuan' } ] });
       return res.status(200).json({ ok: true });
     }
