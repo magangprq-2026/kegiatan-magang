@@ -30,7 +30,7 @@ vercel dev
 
 
 ## Bot Telegram (notifikasi Mentor & Admin)
-Setiap kali anak magang mengirim kegiatan, **mentor** dan **semua admin** yang sudah menghubungkan Telegram menerima pesan berisi
+Setiap kali Peserta Magang mengirim kegiatan, **mentor** dan **semua admin** yang sudah menghubungkan Telegram menerima pesan berisi
 rincian kegiatan (sama seperti di dashboard) beserta foto/video dokumentasinya. Pesan untuk mentor punya tombol
 **Setujui**, **Tolak**, dan **Beri / ubah catatan**. Admin hanya memantau (termasuk keputusan mentor).
 

@@ -414,7 +414,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const fd=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
 const ST={pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak'};
-const ROLE={intern:'Anak Magang',mentor:'Mentor',admin:'Admin'};
+const ROLE={intern:'Peserta Magang',mentor:'Mentor',admin:'Admin'};
 const uname=id=>(S.users.find(u=>u.id===id)||{}).name||'—';
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 function ss(k,v){try{v===undefined?sessionStorage.getItem(k):v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
@@ -488,7 +488,7 @@ function vDash(){
   const r=S.me.role,l=myActs();
   if(r==='admin'){
     const c=k=>S.users.filter(u=>u.role===k).length;
-    return `<div class="grid">${stat('🧑‍🎓',c('intern'),'Anak magang')}${stat('🧑‍🏫',c('mentor'),'Mentor')}${stat('🛡️',c('admin'),'Admin')}${stat('📝',l.length,'Total kegiatan')}${stat('⏳',cnt(l,'pending'),'Menunggu review')}</div>
+    return `<div class="grid">${stat('🧑‍🎓',c('intern'),'Peserta Magang')}${stat('🧑‍🏫',c('mentor'),'Mentor')}${stat('🛡️',c('admin'),'Admin')}${stat('📝',l.length,'Total kegiatan')}${stat('⏳',cnt(l,'pending'),'Menunggu review')}</div>
     <div class="card"><h2>Kegiatan terbaru</h2>${l.slice(0,4).map(a=>actCard(a)).join('')||'<div class="empty">Belum ada kegiatan</div>'}</div>`;
   }
   const ap=cnt(l,'approved'),pe=cnt(l,'pending'),rj=cnt(l,'rejected'),t=l.length||1;
@@ -497,7 +497,7 @@ function vDash(){
   const donut=`<div class="card"><h2>Status kegiatan</h2><div class="donut" style="background:conic-gradient(var(--ok) 0 ${p1}%,var(--wa) ${p1}% ${p2}%,var(--er) ${p2}% 100%${l.length?'':',var(--bd) 0'})"><i>${l.length}</i></div>
   <div class="leg"><span><i class="dot" style="background:var(--ok)"></i>Disetujui ${ap}</span><span><i class="dot" style="background:var(--wa)"></i>Menunggu ${pe}</span><span><i class="dot" style="background:var(--er)"></i>Ditolak ${rj}</span></div></div>`;
   const stats=r==='intern'?`${stat('📝',l.length,'Total kegiatan')}${stat('✅',ap,'Disetujui')}${stat('⏳',pe,'Menunggu')}${stat('🕒',hrs+' jam','Jam disetujui')}`
-    :`${stat('⏳',pe,'Perlu direview')}${stat('✅',ap,'Disetujui')}${stat('❌',rj,'Ditolak')}${stat('🧑‍🎓',S.users.filter(u=>u.mentorId===S.me.id).length,'Anak magang bimbingan')}`;
+    :`${stat('⏳',pe,'Perlu direview')}${stat('✅',ap,'Disetujui')}${stat('❌',rj,'Ditolak')}${stat('🧑‍🎓',S.users.filter(u=>u.mentorId===S.me.id).length,'Peserta Magang bimbingan')}`;
   const side=r==='mentor'?`<div class="card"><h2>⏳ Menunggu persetujuan Anda</h2>${l.filter(a=>a.status==='pending').map(a=>actCard(a)).join('')||'<div class="empty">Semua sudah direview 🎉</div>'}</div>`
     :`<div class="card"><h2>Kegiatan terbaru</h2>${l.slice(0,3).map(a=>actCard(a)).join('')||'<div class="empty">Belum ada kegiatan. Klik “Tambah Kegiatan”.</div>'}</div>`;
   return `<div class="grid">${stats}</div><div class="two">${donut}${side}</div>`;
@@ -508,7 +508,7 @@ function actCard(a){
   <p style="margin:8px 0">${esc(a.desc)}</p>
   ${(a.media||[]).length?`<div class="media">${a.media.map(m=>m.type==='video'?`<video src="${esc(m.url)}" controls preload="metadata"></video>`:`<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="Bukti"></a>`).join('')}</div>`:''}
   ${a.comment?`<div class="note">💬 <b>Catatan mentor:</b> ${esc(a.comment)}</div>`:''}
-  ${rev?`<div style="margin-top:10px"><input id="c-${a.id}" placeholder="Catatan untuk anak magang (opsional)"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ Setujui</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ Tolak</button></div></div>`:''}</div>`;
+  ${rev?`<div style="margin-top:10px"><input id="c-${a.id}" placeholder="Catatan untuk Peserta Magang (opsional)"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ Setujui</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ Tolak</button></div></div>`:''}</div>`;
 }
 function vList(){
   const all=myActs(),l=S.filter==='all'?all:all.filter(a=>a.status===S.filter);
@@ -565,8 +565,8 @@ function vAkun(){
   const ms=S.users.filter(u=>u.role==='mentor');
   const mopt=sel=>`<option value="">— tanpa mentor —</option>`+ms.map(u=>`<option value="${u.id}" ${u.id===sel?'selected':''}>${esc(u.name)}</option>`).join('');
   return `<div class="card" style="margin-bottom:16px"><h2>Tambah akun baru</h2><form data-f="user"><div class="row"><div><label>Nama lengkap</label><input name="name" required></div><div><label>Username</label><input name="u" required></div>
-  <div><label>Kata sandi</label><input name="p" required minlength="4"></div><div><label>Peran</label><select name="role"><option value="intern">Anak Magang</option><option value="mentor">Mentor</option><option value="admin">Admin</option></select></div></div>
-  <div class="row"><div><label>Mulai magang (anak magang)</label><input name="ps" type="date"></div><div><label>Selesai magang</label><input name="pe" type="date"></div></div><label>Mentor (untuk anak magang)</label><select name="mentor">${mopt('')}</select><div class="err" id="er"></div><button class="btn">Tambah Akun</button></form></div>
+  <div><label>Kata sandi</label><input name="p" required minlength="4"></div><div><label>Peran</label><select name="role"><option value="intern">Peserta Magang</option><option value="mentor">Mentor</option><option value="admin">Admin</option></select></div></div>
+  <div class="row"><div><label>Mulai magang (Peserta Magang)</label><input name="ps" type="date"></div><div><label>Selesai magang</label><input name="pe" type="date"></div></div><label>Mentor (untuk Peserta Magang)</label><select name="mentor">${mopt('')}</select><div class="err" id="er"></div><button class="btn">Tambah Akun</button></form></div>
   <div class="card"><h2>Daftar akun (${S.users.length})</h2><div class="tw"><table class="tbl"><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Mentor</th><th>Periode magang</th><th>Reset sandi</th><th></th></tr>
   ${S.users.map(u=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span data-a="pview" data-id="${u.id}" style="cursor:zoom-in;display:flex" title="Lihat foto profil">${av(u.id)}</span>${esc(u.name)}</div></td><td>${esc(u.username)}</td>
   <td><select data-a="role" data-id="${u.id}">${Object.keys(ROLE).map(k=>`<option value="${k}" ${u.role===k?'selected':''}>${ROLE[k]}</option>`).join('')}</select></td>
@@ -650,9 +650,9 @@ function vDash(){
   const inM=l.filter(a=>{const p=(a.date||'').split('-');return +p[0]===n.getFullYear()&&+p[1]-1===n.getMonth()}).length;
   const g=(a,b)=>`linear-gradient(135deg,${a},${b})`,R=g('#ef2b3a','#c4000f'),P=g('#f43f5e','#e11d48'),B=g('#3b82f6','#1d4ed8'),V=g('#8b5cf6','#6d28d9'),O=g('#fb923c','#f97316'),G=g('#22c55e','#15803d');
   const c=k=>S.users.filter(u=>u.role===k).length,hrs=l.filter(a=>a.status==='approved').reduce((s,a)=>s+(+a.hours||0),0);
-  const stats=r==='admin'?[st('users',R,c('intern'),'Anak magang','Aktif'),st('cap',P,c('mentor'),'Mentor','Aktif'),st('shield',B,c('admin'),'Admin','Aktif'),st('list',V,inM,'Total kegiatan','Bulan ini'),st('star',O,cnt(l,'pending'),'Menunggu review','Kegiatan')]
+  const stats=r==='admin'?[st('users',R,c('intern'),'Peserta Magang','Aktif'),st('cap',P,c('mentor'),'Mentor','Aktif'),st('shield',B,c('admin'),'Admin','Aktif'),st('list',V,inM,'Total kegiatan','Bulan ini'),st('star',O,cnt(l,'pending'),'Menunggu review','Kegiatan')]
   :r==='intern'?[st('list',R,l.length,'Total kegiatan','Semua'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('clock',O,cnt(l,'pending'),'Menunggu','Review mentor'),st('star',V,hrs+' jam','Jam disetujui','Total')]
-  :[st('clock',O,cnt(l,'pending'),'Perlu direview','Kegiatan'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('shield',P,cnt(l,'rejected'),'Ditolak','Kegiatan'),st('users',B,S.users.filter(u=>u.mentorId===S.me.id).length,'Anak magang','Bimbingan')];
+  :[st('clock',O,cnt(l,'pending'),'Perlu direview','Kegiatan'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('shield',P,cnt(l,'rejected'),'Ditolak','Kegiatan'),st('users',B,S.users.filter(u=>u.mentorId===S.me.id).length,'Peserta Magang','Bimbingan')];
   const m=r==='mentor',ls=m?l.filter(a=>a.status==='pending'):l.slice(0,6);
   return hero()+`<div class="stats" style="--n:${stats.length}">${stats.join('')}</div><div class="cols fit"><div class="lc"><div class="card">${ch('cal','Menunggu Persetujuan &amp; Riwayat','<button class="btn gh sm" data-a="nav" data-v="list">Lihat Semua →</button>')}${mentorList(l)}<div style="text-align:center"><button class="btn gh" data-a="nav" data-v="list">Lihat semua kegiatan →</button></div></div></div><div class="side">${durCard()}${cal()}</div></div>${ann()}`;
 }
@@ -662,7 +662,7 @@ function actCard(a){
   <p style="margin:10px 0">${esc(a.desc)}</p>${(a.prog!=null||(a.internId===S.me.id&&a.status!=='approved'))?`<div class="pg"><div class="pgh"><span>Progres kegiatan</span><b>${+a.prog||0}%</b></div><div class="pgb"><i style="width:${Math.min(100,+a.prog||0)}%"></i></div>${a.internId===S.me.id&&a.status!=='approved'?`<input type="range" min="0" max="100" step="5" value="${+a.prog||0}" data-a="prog" data-id="${a.id}" aria-label="Perbarui progres" style="width:100%;margin-top:6px">`:''}</div>`:''}
   ${(a.media||[]).length?`<div class="media">${a.media.map(m=>m.type==='video'?`<video src="${esc(m.url)}" controls preload="metadata"></video>`:`<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="Bukti"></a>`).join('')}</div>`:''}
   ${a.comment?`<div class="note"><b>Catatan mentor:</b> ${esc(a.comment)}</div>`:''}
-  ${rev?`<div style="margin-top:10px"><input id="c-${a.id}" placeholder="Catatan untuk anak magang (opsional)"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ Setujui</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ Tolak</button></div></div>`:''}</div>`;
+  ${rev?`<div style="margin-top:10px"><input id="c-${a.id}" placeholder="Catatan untuk Peserta Magang (opsional)"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ Setujui</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ Tolak</button></div></div>`:''}</div>`;
 }
 const ch=(i,t,r='')=>`<div class="ch"><span class="chi">${ic(i)}</span><h2>${t}</h2>${r}</div>`;
 const EMP='<svg viewBox="0 0 96 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="12" width="40" height="48" rx="6" fill="rgba(0,0,0,.03)"/><path d="M32 26h24M32 34h24M32 42h12"/><circle cx="62" cy="52" r="11" fill="var(--card)" stroke="#9aa0a8"/><path d="M57 52l4 4 7-8" stroke="#9aa0a8"/><path d="M72 12l5-6M78 22l8-2M68 6l1-6" stroke="#c9c0c3"/></svg>';
@@ -717,7 +717,7 @@ function actCard(a){
   ${a.prog!=null?`<div class="pg"><div class="pgh"><span>Progres kegiatan</span><b>${+a.prog||0}%</b></div><div class="pgb"><i style="width:${Math.min(100,+a.prog||0)}%"></i></div></div>`:''}
   ${(a.media||[]).length?`<div class="media">${a.media.map(m=>m.type==='video'?`<video src="${esc(m.url)}" controls preload="metadata"></video>`:`<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="Bukti"></a>`).join('')}</div>`:''}
   ${a.comment&&!rev?`<div class="note"><b>Catatan mentor:</b> ${esc(a.comment)}</div>`:''}
-  ${rev?`<div class="rv"><label>Catatan untuk anak magang</label><textarea id="c-${a.id}" placeholder="Tulis atau revisi catatan (opsional)">${esc(a.comment||'')}</textarea><div class="rb"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ ${cur==='approved'?'Simpan & tetap disetujui':'Setujui'}</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ ${cur==='rejected'?'Simpan & tetap ditolak':'Tolak'}</button>${cur!=='pending'?`<button class="btn gh sm" data-a="note" data-id="${a.id}">Simpan catatan saja</button>`:''}</div></div>`:''}</div>`;
+  ${rev?`<div class="rv"><label>Catatan untuk Peserta Magang</label><textarea id="c-${a.id}" placeholder="Tulis atau revisi catatan (opsional)">${esc(a.comment||'')}</textarea><div class="rb"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ ${cur==='approved'?'Simpan & tetap disetujui':'Setujui'}</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ ${cur==='rejected'?'Simpan & tetap ditolak':'Tolak'}</button>${cur!=='pending'?`<button class="btn gh sm" data-a="note" data-id="${a.id}">Simpan catatan saja</button>`:''}</div></div>`:''}</div>`;
 }
 S.fb=[];S.modal=null;
 const DAY=864e5,pDate=s=>new Date(s+'T00:00:00');
@@ -730,11 +730,11 @@ function refresh(){const a=document.activeElement;if(S.ready&&S.me&&a&&/INPUT|TE
 function rows(l){return l.length?`<div class="lst">${l.map(a=>`<details class="cr"><summary>${av(a.internId)}<div class="hm"><b>${esc(a.title)}</b><span class="meta">${esc(S.me.role==='intern'?'Mentor: '+uname(a.mentorId):a.internName)} • ${esc(a.date)} • ${+a.hours||0} jam${a.prog!=null?' • '+(+a.prog)+'%':''}</span></div><span class="badge ${a.status}">${ST[a.status]}</span></summary>${actCard(a)}</details>`).join('')}</div>`:''}
 const durHead=(t,info)=>`<div class="dh"><span class="chi w">${ic('cal')}</span><h2>${t}</h2><button type="button" class="dinfo" data-a="dinfo" aria-label="Informasi durasi magang" aria-expanded="${!!S.dinfo}">${ic('help')}</button></div>${S.dinfo?`<div class="dpop" role="dialog" aria-label="Informasi durasi magang"><button type="button" class="dpx" data-a="dinfo" aria-label="Tutup">×</button>${info}</div>`:''}`;
 const INFO_I=`<b>Tentang Durasi Magang</b><ul><li><b>Mulai &amp; Selesai</b>: periode magang Anda yang diatur oleh Admin.</li><li><b>Persentase</b>: hari ke-berapa hari ini dibanding total hari magang (hari pertama dan terakhir ikut dihitung).</li><li><b>Sisa hari</b>: jumlah hari menuju tanggal selesai.</li><li>Di hari terakhir, tombol <b>Isi Pesan &amp; Kesan</b> muncul. Isilah sebelum periode berakhir.</li></ul><small>Periode salah? Hubungi Admin.</small>`;
-const INFO_M=`<b>Tentang Durasi Magang</b><ul><li>Menampilkan progres periode magang setiap anak magang (bimbingan Anda).</li><li><b>Persentase</b> = hari berjalan dibanding total hari magang.</li><li>Periode diatur Admin di menu <b>Kelola Akun</b>.</li><li>Tombol <b>Pesan &amp; kesan</b> muncul bila anak magang sudah mengirimnya.</li></ul>`;
+const INFO_M=`<b>Tentang Durasi Magang</b><ul><li>Menampilkan progres periode magang setiap Peserta Magang (bimbingan Anda).</li><li><b>Persentase</b> = hari berjalan dibanding total hari magang.</li><li>Periode diatur Admin di menu <b>Kelola Akun</b>.</li><li>Tombol <b>Pesan &amp; kesan</b> muncul bila Peserta Magang sudah mengirimnya.</li></ul>`;
 function durCard(){
   if(S.me.role!=='intern'){
     const us=S.users.filter(u=>u.role==='intern'&&(S.me.role==='admin'||u.mentorId===S.me.id));
-    return `<div class="card dcard">${durHead('Durasi Magang'+(S.me.role==='mentor'?' Anak Bimbingan':''),INFO_M)}<div class="dscroll">${us.map(u=>{const s=span(u),f=S.fb.find(x=>x.internId===u.id);return `<div class="dr"><div class="drh"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span data-a="pview" data-id="${u.id}" style="cursor:zoom-in;display:flex" title="Lihat foto profil">${av(u.id)}</span><b>${esc(u.name)}</b></span>${f?`<button class="btn gh sm" data-a="fbview" data-id="${f.id}">💬 Pesan & kesan</button>`:''}</div>${s?`<div class="meta">${fmtD(u.pStart)} – ${fmtD(u.pEnd)}</div><div class="pgb"><i style="width:${s.p}%"></i></div><div class="pgh" style="margin:4px 0 0"><span>${stateTxt(s)}</span><b>${s.p}%</b></div>`:'<div class="meta">Periode belum diatur</div>'}</div>`}).join('')||'<div class="empty">Belum ada anak magang</div>'}</div></div>`;
+    return `<div class="card dcard">${durHead('Durasi Magang'+(S.me.role==='mentor'?' Anak Bimbingan':''),INFO_M)}<div class="dscroll">${us.map(u=>{const s=span(u),f=S.fb.find(x=>x.internId===u.id);return `<div class="dr"><div class="drh"><span style="display:flex;align-items:center;gap:10px;min-width:0"><span data-a="pview" data-id="${u.id}" style="cursor:zoom-in;display:flex" title="Lihat foto profil">${av(u.id)}</span><b>${esc(u.name)}</b></span>${f?`<button class="btn gh sm" data-a="fbview" data-id="${f.id}">💬 Pesan & kesan</button>`:''}</div>${s?`<div class="meta">${fmtD(u.pStart)} – ${fmtD(u.pEnd)}</div><div class="pgb"><i style="width:${s.p}%"></i></div><div class="pgh" style="margin:4px 0 0"><span>${stateTxt(s)}</span><b>${s.p}%</b></div>`:'<div class="meta">Periode belum diatur</div>'}</div>`}).join('')||'<div class="empty">Belum ada Peserta Magang</div>'}</div></div>`;
   }
   const u=S.me,s=span(u);
   if(!s)return `<div class="card dcard">${durHead('Durasi Magang',INFO_I)}<div class="empty">Periode magang belum diatur oleh Admin</div></div>`;
@@ -793,7 +793,7 @@ document.addEventListener('click',async e=>{
 });
 function cfModal(m){
   const isA=m.cf==='ann',isK=m.cf==='act',o=isA?S.ann.find(x=>x.id===m.id):isK?S.acts.find(x=>x.id===m.id):S.users.find(x=>x.id===m.id);if(!o)return '';
-  return `<div class="mdl"><div class="card mb" style="max-width:400px;text-align:center"><div class="mh">🗑️</div><h2>${isA?'Hapus pengumuman?':isK?'Hapus kegiatan?':'Hapus akun?'}</h2><p class="sub">${isA?'Pengumuman “'+esc(o.title)+'” akan dihapus untuk semua pengguna.':isK?'Kegiatan “'+esc(o.title)+'” milik '+esc(o.internName)+' akan dihapus beserta catatan mentornya. Anak magang akan diberi tahu.':'Akun '+esc(o.name)+' (@'+esc(o.username)+') akan dihapus dan tidak bisa masuk lagi.'} Tindakan ini tidak dapat dibatalkan.</p><div class="rb" style="justify-content:center"><button class="btn gh" data-a="mclose">Batal</button><button class="btn er" data-a="cfyes">Ya, hapus</button></div></div></div>`;
+  return `<div class="mdl"><div class="card mb" style="max-width:400px;text-align:center"><div class="mh">🗑️</div><h2>${isA?'Hapus pengumuman?':isK?'Hapus kegiatan?':'Hapus akun?'}</h2><p class="sub">${isA?'Pengumuman “'+esc(o.title)+'” akan dihapus untuk semua pengguna.':isK?'Kegiatan “'+esc(o.title)+'” milik '+esc(o.internName)+' akan dihapus beserta catatan mentornya. Peserta Magang akan diberi tahu.':'Akun '+esc(o.name)+' (@'+esc(o.username)+') akan dihapus dan tidak bisa masuk lagi.'} Tindakan ini tidak dapat dibatalkan.</p><div class="rb" style="justify-content:center"><button class="btn gh" data-a="mclose">Batal</button><button class="btn er" data-a="cfyes">Ya, hapus</button></div></div></div>`;
 }
 function pvModal(id){
   const u=S.users.find(x=>x.id===id);if(!u)return '';
@@ -903,7 +903,7 @@ Object.assign(IC,{
 const ILL='<svg viewBox="0 0 240 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="120" cy="118" rx="100" ry="92" fill="rgba(230,0,18,.07)"/><g transform="rotate(8 120 120)"><rect x="62" y="38" width="112" height="150" rx="14" fill="#fff" stroke="#e60012" stroke-width="5"/><rect x="92" y="26" width="52" height="24" rx="10" fill="#e60012"/><circle cx="118" cy="34" r="5" fill="#fff"/><circle cx="118" cy="82" r="17" fill="#e60012"/><path d="M88 128c0-18 13-26 30-26s30 8 30 26z" fill="#e60012"/><g fill="#e60012"><rect x="76" y="140" width="10" height="10" rx="2"/><rect x="76" y="158" width="10" height="10" rx="2"/></g><g stroke="#f4a0a8" stroke-width="6" stroke-linecap="round"><path d="M96 145h56M96 163h40"/></g></g><circle cx="178" cy="172" r="26" fill="#e60012"/><path d="M178 160v24M166 172h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M196 52l10-8M204 66l12-2M190 40l3-11" stroke="#e60012" stroke-width="3.5" stroke-linecap="round"/></svg>';
 
 function phead(v,r){
-  const m={list:r==='mentor'?['check','Review Kegiatan','Tinjau dan setujui kegiatan anak magang bimbingan Anda']:r==='admin'?['list','Semua Kegiatan','Pantau seluruh aktivitas anak magang di unit PRQ']:['bars','Daftar Kegiatan','Pantau progres dan aktivitas magang Anda di sini'],akun:['users','Kelola Akun','Kelola data akun pengguna dengan mudah']}[v];
+  const m={list:r==='mentor'?['check','Review Kegiatan','Tinjau dan setujui kegiatan Peserta Magang bimbingan Anda']:r==='admin'?['list','Semua Kegiatan','Pantau seluruh aktivitas Peserta Magang di unit PRQ']:['bars','Daftar Kegiatan','Pantau progres dan aktivitas magang Anda di sini'],akun:['users','Kelola Akun','Kelola data akun pengguna dengan mudah']}[v];
   return m?`<div class="phd"><div class="pi">${ic(m[0])}</div><div><h2>${m[1]}</h2><p>${m[2]}</p></div></div>`:'';
 }
 function vList(){
@@ -923,7 +923,7 @@ function actCard(a){
   ${a.note?`<div class="meta" style="margin-bottom:8px">Catatan tambahan: ${esc(a.note)}</div>`:''}
   ${a.prog!=null?`<div class="pg"><div class="pgh"><span>${ic('bars')}Progres Kegiatan</span><b>${+a.prog||0}%</b></div><div class="pgb"><i style="width:${Math.min(100,+a.prog||0)}%"></i></div></div>`:''}
   ${media||note?`<div class="mrow">${media}${note}</div>`:''}
-  ${rev?`<div class="rv"><label>Catatan untuk anak magang</label><textarea id="c-${a.id}" placeholder="Tulis atau revisi catatan (opsional)">${esc(a.comment||'')}</textarea><div class="rb"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ ${cur==='approved'?'Simpan & tetap disetujui':'Setujui'}</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ ${cur==='rejected'?'Simpan & tetap ditolak':'Tolak'}</button>${cur!=='pending'?`<button class="btn gh sm" data-a="note" data-id="${a.id}">Simpan catatan saja</button>`:''}</div></div>`:''}
+  ${rev?`<div class="rv"><label>Catatan untuk Peserta Magang</label><textarea id="c-${a.id}" placeholder="Tulis atau revisi catatan (opsional)">${esc(a.comment||'')}</textarea><div class="rb"><button class="btn ok sm" data-a="rev" data-id="${a.id}" data-s="approved">✔ ${cur==='approved'?'Simpan & tetap disetujui':'Setujui'}</button><button class="btn er sm" data-a="rev" data-id="${a.id}" data-s="rejected">✖ ${cur==='rejected'?'Simpan & tetap ditolak':'Tolak'}</button>${cur!=='pending'?`<button class="btn gh sm" data-a="note" data-id="${a.id}">Simpan catatan saja</button>`:''}</div></div>`:''}
   ${S.me.role==='admin'?`<div class="rb" style="margin-top:12px"><button class="btn er sm" data-a="actdel" data-id="${a.id}">${ic('trash')} Hapus kegiatan</button></div>`:''}</div>`;
 }
 function vAkun(){
@@ -936,10 +936,10 @@ function vAkun(){
    <div>${L('mail','Username')}<input name="u" required placeholder="Masukkan username..." autocomplete="off"></div>
    <div class="akill">${ILL}</div>
    <div>${L('lock','Kata Sandi')}<div class="akpw"><input name="p" type="password" required minlength="4" placeholder="Masukkan kata sandi..." autocomplete="new-password"><button type="button" data-a="eye" aria-label="Tampilkan sandi">${ic('eye')}</button></div></div>
-   <div>${L('shield','Peran')}<select name="role"><option value="intern">Anak Magang</option><option value="mentor">Mentor</option><option value="admin">Admin</option></select></div>
-   <div>${L('cal','Mulai Magang (Anak Magang)')}<input name="ps" type="date"></div>
+   <div>${L('shield','Peran')}<select name="role"><option value="intern">Peserta Magang</option><option value="mentor">Mentor</option><option value="admin">Admin</option></select></div>
+   <div>${L('cal','Mulai Magang (Peserta Magang)')}<input name="ps" type="date"></div>
    <div>${L('cal','Selesai Magang')}<input name="pe" type="date"></div>
-   <div class="akfull">${L('cap','Mentor (untuk anak magang)')}<select name="mentor">${mopt('')}</select></div>
+   <div class="akfull">${L('cap','Mentor (untuk Peserta Magang)')}<select name="mentor">${mopt('')}</select></div>
    <div class="akfull"><div class="err" id="er"></div><button class="btn ic">${ic('plus')}Tambah Akun</button></div>
   </form></div>
   <div class="card akc"><div class="tbh">${ic('users')}Daftar Akun (${S.users.length})<div class="srch">${ic('search')}<input id="qa" placeholder="Cari akun..." value="${esc(S.q||'')}" autocomplete="off"></div></div>
@@ -1018,7 +1018,7 @@ function tgBlock(){
   else if(!t.enabled)b='<p class="sub">Bot Telegram belum diatur di server. Lihat README (variabel TELEGRAM_*).</p>';
   else if(t.linked)b=`<p class="sub">✅ Terhubung. ${S.me.role==='mentor'?'Kegiatan baru dari anak bimbingan Anda masuk ke Telegram lengkap dengan foto, dan bisa disetujui, ditolak, atau diberi catatan dari sana.':'Anda memantau setiap kegiatan baru dan keputusan mentor lewat Telegram.'}</p><button class="btn gh sm" data-a="tgunlink">Putuskan Telegram</button>`;
   else if(t.code)b=`<p class="sub">Klik tombol di bawah, lalu tekan <b>Start</b> di Telegram. Halaman ini akan otomatis berubah saat tersambung.</p><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Buka Telegram</a><p class="sub" style="margin-top:8px">Atau kirim ke bot: <code>/start ${esc(t.code)}</code> (berlaku 10 menit)</p>`;
-  else b='<p class="sub">Terima notifikasi kegiatan anak magang beserta foto dokumentasinya lewat bot Telegram.</p><button class="btn" data-a="tgcode">Hubungkan Telegram</button>';
+  else b='<p class="sub">Terima notifikasi kegiatan Peserta Magang beserta foto dokumentasinya lewat bot Telegram.</p><button class="btn" data-a="tgcode">Hubungkan Telegram</button>';
   const adm=S.me.role==='admin'&&t&&t.enabled?'<div style="margin-top:10px"><button class="btn gh sm" data-a="tgsetup">Aktifkan / perbarui bot (sekali saja)</button></div>':'';
   return `<div class="tgb"><h2>✈️ Notifikasi Telegram</h2>${b}${adm}</div>`;
 }
