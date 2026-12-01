@@ -324,6 +324,15 @@ main{padding:16px 28px}.top{margin-bottom:12px}
 .dscroll{flex:1 1 auto;min-height:0;max-height:300px;overflow:auto;padding-right:4px}
 @media(max-width:1100px){.stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
 @media(max-width:820px){.dscroll{max-height:none}.lc>.card:first-child .lst{max-height:none}}
+
+/* ===== dashboard mentor: kolom kiri mengikuti tinggi kolom kanan ===== */
+.cols.fit>.lc{height:0;min-height:100%}
+.cols.fit .lc>.card:first-child{min-height:0}
+.cols.fit .lc>.card:first-child .lst{flex:1 1 0;min-height:0;max-height:none;overflow:auto;align-content:start}
+.sech{position:sticky;top:0;z-index:1;background:var(--card);display:flex;align-items:center;gap:8px;padding:8px 2px 6px;font-weight:700;font-size:13px;color:var(--mu)}
+.sech .cnt{background:var(--soft);color:var(--pr);border-radius:99px;padding:1px 9px;font-size:12px}
+.cols.fit .lst .empty{padding:14px}
+@media(max-width:820px){.cols.fit>.lc{height:auto;min-height:0}.cols.fit .lc>.card:first-child .lst{flex:none;max-height:440px}}
 </style>
 </head>
 <body>
@@ -577,7 +586,7 @@ function vDash(){
   :r==='intern'?[st('list',R,l.length,'Total kegiatan','Semua'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('clock',O,cnt(l,'pending'),'Menunggu','Review mentor'),st('star',V,hrs+' jam','Jam disetujui','Total')]
   :[st('clock',O,cnt(l,'pending'),'Perlu direview','Kegiatan'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('shield',P,cnt(l,'rejected'),'Ditolak','Kegiatan'),st('users',B,S.users.filter(u=>u.mentorId===S.me.id).length,'Anak magang','Bimbingan')];
   const m=r==='mentor',ls=m?l.filter(a=>a.status==='pending'):l.slice(0,6);
-  return hero()+`<div class="stats" style="--n:${stats.length}">${stats.join('')}</div><div class="cols"><div class="lc"><div class="card"><h2 class="ct">${m?'Menunggu persetujuan Anda':'Kegiatan terbaru'}</h2>${rows(ls)||`<div class="empty">${m?'Semua sudah direview 🎉':'Belum ada kegiatan'}</div>`}<div style="text-align:center"><button class="btn gh" data-a="nav" data-v="list">Lihat semua kegiatan →</button></div></div>${ann()}</div><div class="side">${durCard()}${cal()}</div></div>`;
+  return hero()+`<div class="stats" style="--n:${stats.length}">${stats.join('')}</div><div class="cols${m?' fit':''}"><div class="lc"><div class="card"><h2 class="ct">${m?'Menunggu Persetujuan &amp; Riwayat':'Kegiatan terbaru'}</h2>${m?mentorList(l):(rows(ls)||`<div class="empty">Belum ada kegiatan</div>`)}<div style="text-align:center"><button class="btn gh" data-a="nav" data-v="list">Lihat semua kegiatan →</button></div></div>${ann()}</div><div class="side">${durCard()}${cal()}</div></div>`;
 }
 function actCard(a){
   const rev=S.me.role==='mentor'&&a.status==='pending'&&a.mentorId===S.me.id;
@@ -893,6 +902,15 @@ document.addEventListener('click',e=>{
   try{localStorage.setItem('theme',n)}catch(x){}
   render();
 });
+
+
+/* ---------- mentor: menunggu persetujuan + riwayat ---------- */
+function mentorList(l){
+  const rw=x=>rows(x).replace(/^<div class="lst">|<\/div>$/g,'');
+  const pend=l.filter(a=>a.status==='pending'),hist=l.filter(a=>a.status!=='pending').sort((a,b)=>(b.reviewedAt||b.ts||0)-(a.reviewedAt||a.ts||0)).slice(0,50);
+  const hd=(t,n)=>`<div class="sech">${t}<span class="cnt">${n}</span></div>`;
+  return `<div class="lst">${hd('Menunggu persetujuan',pend.length)}${rw(pend)||'<div class="empty">Semua sudah direview 🎉</div>'}${hd('Riwayat persetujuan',hist.length)}${rw(hist)||'<div class="empty">Belum ada riwayat persetujuan</div>'}</div>`;
+}
 
 boot();
 </script>
