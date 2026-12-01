@@ -46,3 +46,14 @@ rincian kegiatan (sama seperti di dashboard) beserta foto/video dokumentasinya. 
 5. Catatan mentor lewat Telegram: tekan **Beri / ubah catatan**, lalu **balas (reply)** pesan yang muncul.
 
 Tidak ada tabel baru: data tautan disimpan di tabel `docs` (koleksi `tg` dan `tgcode`) dan tidak pernah dikirim ke browser.
+
+### Buka dashboard dari Telegram tanpa login
+Setelah akun Mentor/Admin terhubung ke bot, ada tombol menu **📊 Dashboard** di chat bot (di samping kolom ketik), perintah `/dashboard`,
+dan tombol **Buka Dashboard** di pesan kegiatan. Menekannya langsung membuka dashboard dalam keadaan sudah masuk, tanpa username/sandi.
+
+- Keamanan: Telegram menandatangani identitas pengguna (`initData`, HMAC dengan token bot). Server memverifikasinya (maks. 24 jam) lalu
+  mencocokkannya dengan akun yang sudah dihubungkan. Tidak ada token/sandi di URL, jadi tautan tidak bisa dibagikan atau dipakai orang lain.
+- Pasang sekali: Admin klik **Aktifkan / perbarui bot** lagi (memasang tombol menu dan menyimpan alamat situs). Opsional: isi `APP_URL`
+  (mis. `https://magang.contoh.com`) di Environment Variables bila memakai domain sendiri.
+- Berjalan di aplikasi Telegram (HP & desktop). Telegram Web di browser belum didukung karena dashboard melarang ditampilkan dalam iframe.
+
