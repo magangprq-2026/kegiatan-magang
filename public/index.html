@@ -609,7 +609,7 @@ function vDash(){
   :r==='intern'?[st('list',R,l.length,'Total kegiatan','Semua'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('clock',O,cnt(l,'pending'),'Menunggu','Review mentor'),st('star',V,hrs+' jam','Jam disetujui','Total')]
   :[st('clock',O,cnt(l,'pending'),'Perlu direview','Kegiatan'),st('check',G,cnt(l,'approved'),'Disetujui','Kegiatan'),st('shield',P,cnt(l,'rejected'),'Ditolak','Kegiatan'),st('users',B,S.users.filter(u=>u.mentorId===S.me.id).length,'Anak magang','Bimbingan')];
   const m=r==='mentor',ls=m?l.filter(a=>a.status==='pending'):l.slice(0,6);
-  return hero()+`<div class="stats" style="--n:${stats.length}">${stats.join('')}</div><div class="cols fit"><div class="lc"><div class="card"><h2 class="ct">${m?'Menunggu Persetujuan &amp; Riwayat':'Kegiatan terbaru'}</h2>${m?mentorList(l):(rows(ls)||`<div class="empty">Belum ada kegiatan</div>`)}<div style="text-align:center"><button class="btn gh" data-a="nav" data-v="list">Lihat semua kegiatan →</button></div></div></div><div class="side">${durCard()}${cal()}</div></div>${ann()}`;
+  return hero()+`<div class="stats" style="--n:${stats.length}">${stats.join('')}</div><div class="cols fit"><div class="lc"><div class="card"><h2 class="ct">Menunggu Persetujuan &amp; Riwayat</h2>${mentorList(l)}<div style="text-align:center"><button class="btn gh" data-a="nav" data-v="list">Lihat semua kegiatan →</button></div></div></div><div class="side">${durCard()}${cal()}</div></div>${ann()}`;
 }
 function actCard(a){
   const rev=S.me.role==='mentor'&&a.status==='pending'&&a.mentorId===S.me.id;
