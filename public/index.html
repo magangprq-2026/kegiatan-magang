@@ -283,6 +283,7 @@ main{padding:16px 28px}.top{margin-bottom:12px}
 .auth input{height:46px;border-radius:12px}.auth .btn{height:48px;font-size:15px}
 
 /* popup gambar */
+.mdl input:focus,.mdl select:focus,.mdl textarea:focus,.tbl input:focus{outline:2px solid var(--pr);outline-offset:-1px;border-color:transparent}
 .mdl.zm{background:rgba(10,3,5,.84);backdrop-filter:blur(4px);cursor:zoom-out;padding:20px}
 .zm figure{margin:0;max-width:min(1100px,100%)}
 .zm img{display:block;max-width:100%;max-height:86vh;margin:auto;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:default;background:#111}
@@ -981,7 +982,7 @@ function vAkun(){
   </form></div>
   <div class="card akc"><div class="tbh">${ic('users')}Daftar Akun (${S.users.length})<div class="srch">${ic('search')}<input id="qa" placeholder="Cari akun..." value="${esc(S.q||'')}" autocomplete="off"></div></div>
   <div class="tw" style="padding:6px 12px 12px"><table class="tbl"><tr>${th('user','Nama')}${th('','@ Username')}${th('shield','Peran')}${th('cap','Mentor')}${th('cal','Periode Magang')}${th('refresh','Reset Sandi')}${th('gear','Aksi')}</tr>
-  ${S.users.map(u=>{const k=(u.name+' '+u.username).toLowerCase();return `<tr data-q="${esc(k)}" ${q&&!k.includes(q)?'hidden':''}><td><div style="display:flex;gap:10px;align-items:center"><span data-a="pview" data-id="${u.id}" style="cursor:zoom-in;display:flex" title="Lihat foto profil">${av(u.id)}</span>${esc(u.name)}</div></td><td>${esc(u.username)}</td>
+  ${S.users.map(u=>{const k=(u.name+' '+u.username).toLowerCase();return `<tr data-q="${esc(k)}" ${q&&!k.includes(q)?'hidden':''}><td><div style="display:flex;gap:10px;align-items:center"><span data-a="pview" data-id="${u.id}" style="cursor:zoom-in;display:flex" title="Lihat foto profil">${av(u.id)}</span>${S.ue===u.id?`<input id="en-${u.id}" data-ue="name" value="${esc((S.ued||{}).name??u.name)}" maxlength="100" aria-label="Nama" style="min-width:150px">`:`<span>${esc(u.name)}</span>`}</div></td><td>${S.ue===u.id?`<div style="display:flex;flex-direction:column;gap:6px;min-width:160px"><input id="eu-${u.id}" data-ue="username" value="${esc((S.ued||{}).username??u.username)}" maxlength="40" autocomplete="off" aria-label="Username"><div style="display:flex;gap:6px"><button class="btn sm ic" data-a="usave" data-id="${u.id}">${ic('check')}Simpan</button><button class="btn gh sm" data-a="ucancel">Batal</button></div></div>`:`<div style="display:flex;gap:8px;align-items:center">${esc(u.username)}<button class="btn ol sm ic" data-a="uedit" data-id="${u.id}" title="Ubah nama / username" aria-label="Ubah nama atau username">${ic('edit')}Ubah</button></div>`}</td>
   <td><select data-a="role" data-id="${u.id}">${Object.keys(ROLE).map(k=>`<option value="${k}" ${u.role===k?'selected':''}>${ROLE[k]}</option>`).join('')}</select></td>
   <td>${u.role==='intern'?`<select data-a="mnt" data-id="${u.id}">${mopt(u.mentorId)}</select>`:'—'}</td>
   <td>${u.role==='intern'?`<div style="display:flex;gap:6px;min-width:250px"><input type="date" data-a="ps" data-id="${u.id}" value="${esc(u.pStart||'')}" aria-label="Mulai"><input type="date" data-a="pe" data-id="${u.id}" value="${esc(u.pEnd||'')}" aria-label="Selesai"></div>`:'—'}</td>
@@ -1008,6 +1009,31 @@ document.addEventListener('input',e=>{
   document.querySelectorAll('tr[data-q]').forEach(r=>r.hidden=!!S.q&&!r.dataset.q.includes(S.q));
 });
 
+
+/* ---------- admin: ubah Nama / Username (tetap wajib sandi Admin) ---------- */
+Object.assign(IC,{edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.ue;if(k&&S.ued)S.ued[k]=e.target.value});
+document.addEventListener('keydown',e=>{
+  if(!(e.target.dataset&&e.target.dataset.ue))return;
+  if(e.key==='Enter'){e.preventDefault();const b=document.querySelector('[data-a="usave"]');b&&b.click()}
+  else if(e.key==='Escape'){S.ue=null;S.ued=null;render()}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id;
+  if(a==='uedit'){const u=S.users.find(x=>x.id===id);if(!u)return;S.ue=id;S.ued={name:u.name,username:u.username};render();const i=$('#en-'+id);i&&i.focus()}
+  else if(a==='ucancel'){S.ue=null;S.ued=null;render()}
+  else if(a==='usave'){
+    const u=S.users.find(x=>x.id===id);if(!u||!S.me||S.me.role!=='admin')return;
+    const name=(($('#en-'+id)||{}).value||'').trim(),username=(($('#eu-'+id)||{}).value||'').trim().toLowerCase();
+    if(!name||!username)return toast('Nama dan username wajib diisi');
+    if(/\s/.test(username))return toast('Username tidak boleh mengandung spasi');
+    const patch={};if(name!==u.name)patch.name=name;if(username!==u.username)patch.username=username;
+    if(!Object.keys(patch).length){S.ue=null;S.ued=null;return render()}
+    if(S.users.some(x=>x.id!==id&&(x.username||'').toLowerCase()===username))return toast('Username sudah dipakai');
+    try{await S.db.doc('users/'+id).update(patch);S.ue=null;S.ued=null;toast('Akun diperbarui');render()}
+    catch(x){if(x.message!=='Dibatalkan')toast(x.message||'Gagal menyimpan perubahan')}
+  }
+});
 
 /* ---------- tema terang/gelap ---------- */
 const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
@@ -1563,7 +1589,8 @@ function guardDb(db){
     if('mentorId' in d)p.push('Mengubah mentor '+n+' menjadi '+B(d.mentorId?(U(d.mentorId).name||'-'):'tanpa mentor'));
     if('pStart' in d)p.push('Mengubah tanggal mulai magang '+n+' menjadi '+B(d.pStart?fmtD(d.pStart):'kosong'));
     if('pEnd' in d)p.push('Mengubah tanggal selesai magang '+n+' menjadi '+B(d.pEnd?fmtD(d.pEnd):'kosong'));
-    if('name' in d)p.push('Mengubah nama akun '+n);
+    if('name' in d)p.push('Mengubah nama akun '+n+' menjadi '+B(d.name));
+    if('username' in d)p.push('Mengubah username akun '+n+' menjadi '+B('@'+d.username));
     return (p.join('.<br>')||'Mengubah data akun '+n)+'.';
   };
   return {__g:1,
