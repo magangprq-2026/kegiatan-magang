@@ -433,6 +433,10 @@ main{padding:16px 28px}.top{margin-bottom:12px}
 .card.act .mrow .media img,.card.act .mrow .media video{width:84px;height:60px;max-height:none;border-radius:8px}
 .card.act .note.mn{padding:7px 12px;font-size:12.5px;gap:8px;min-width:160px;border-radius:10px}.card.act .note.mn svg{width:18px;height:18px}
 .card.act .rv{margin-top:8px}
+.rfms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rfm{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 11px;cursor:pointer;display:grid;gap:3px;justify-items:start;font:inherit;text-align:left}
+.rfm b{font-size:13.5px;display:flex;align-items:center;gap:6px}.rfm b svg{width:16px;height:16px;color:var(--pr)}.rfm span{font-size:11.5px;color:var(--mu)}
+.rfm.on{border-color:var(--pr);box-shadow:0 0 0 3px var(--soft)}
 </style>
 </head>
 <body>
@@ -1085,11 +1089,11 @@ const nf=n=>String(Math.round(n*10)/10).replace('.',',');
 function repS(){
   if(!S.rep||S.rep.uid!==S.me.id){
     let sv={};try{sv=JSON.parse(localStorage.getItem('rep_'+S.me.id)||'{}')}catch(e){}
-    S.rep={uid:S.me.id,pre:'all',from:'',to:'',st:'all',tpl:REPT[sv.tpl]?sv.tpl:'navy',sum:true,photo:true,note:true,inst:sv.inst||'',nim:sv.nim||''};
+    S.rep={uid:S.me.id,pre:'all',from:'',to:'',st:'all',tpl:REPT[sv.tpl]?sv.tpl:'navy',fmt:sv.fmt==='table'?'table':'full',desc:false,tnote:false,sum:true,photo:true,note:true,inst:sv.inst||'',nim:sv.nim||''};
   }
   return S.rep;
 }
-function repSave(){const r=S.rep;if(!r)return;try{localStorage.setItem('rep_'+r.uid,JSON.stringify({inst:r.inst,nim:r.nim,tpl:r.tpl}))}catch(e){}}
+function repSave(){const r=S.rep;if(!r)return;try{localStorage.setItem('rep_'+r.uid,JSON.stringify({inst:r.inst,nim:r.nim,tpl:r.tpl,fmt:r.fmt}))}catch(e){}}
 function repRange(r,all){
   const n=new Date(),y=n.getFullYear(),m=n.getMonth();
   if(r.pre==='month')return[repIso(new Date(y,m,1)),repIso(new Date(y,m+1,0))];
@@ -1347,6 +1351,88 @@ ${empty?'<p style="text-align:center;color:#64748b;padding:20mm 0">Tidak ada keg
 </main></body></html>`;
 }
 
+function repTableHTML(r,o){
+  o=o||{};
+  const d=repData(r),l=d.l,me=S.me,T=REPT[r.tpl]||REPT.merah,s=repStats(l),mentor=me.mentorId?uname(me.mentorId):'—';
+  const mix=(x,y,t)=>{const f=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]},A=f(x),B=f(y);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+  const pk=mix(T.p,'#ffffff',.9),pk2=mix(T.p,'#ffffff',.8);
+  const logo=(getComputedStyle(document.documentElement).getPropertyValue('--logo')||'').trim();
+  const printed=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const cs=x=>String(x==null?'':x).replace(/[\\"<>\r\n]/g,' ');
+  const perRep=d.from&&d.to?(d.from===d.to?fmtD(d.from):fmtD(d.from)+' – '+fmtD(d.to)):'—';
+  const idLine=[r.nim&&('NIM/NIS '+r.nim),r.inst].filter(Boolean).join('  ·  ')||'—';
+  const wd=x=>pDate(x).toLocaleDateString('id-ID',{weekday:'long'});
+  const title='Tabel Kegiatan Harian - '+(me.name||'')+' - '+YR;
+  const nt=!!r.tnote,ds=!!r.desc;
+  const row=(a,i)=>{
+    const pr=a.prog!=null&&a.prog!==''?Math.max(0,Math.min(100,+a.prog||0)):null;
+    return `<tr><td class="c">${i+1}</td><td><b>${esc(fmtD(a.date))}</b><small>${esc(wd(a.date))}</small></td><td class="c">${a.ts?esc(fmtT(a.ts)):'—'}</td><td class="kg"><b>${esc(a.title)}</b>${ds&&a.desc?`<p>${esc(a.desc)}</p>`:''}${ds&&a.note?`<p class="nn">Catatan: ${esc(a.note)}</p>`:''}</td><td>${esc(a.cat||'—')}</td><td>${esc(a.level||'Sedang')}<small>${a.team&&a.team!=='individu'?'Tim':'Individu'}</small></td><td class="r">${nf(+a.hours||0)} jam</td><td>${pr!=null?`<span class="pv">${pr}%</span><span class="pbar"><span style="width:${pr}%"></span></span>`:'—'}</td><td><span class="bg ${esc(a.status)}">${esc(ST[a.status]||'')}</span></td>${nt?`<td class="mn">${a.comment?esc(a.comment):'—'}</td>`:''}</tr>`;
+  };
+  const tot=Math.max(1,s.n);
+  const css=`
+:root{--p:${T.p};--d:${T.d};--pk:${pk};--pk2:${pk2};--a:#1f2937;--mu:#6b7280}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--a);font-size:8.6pt;line-height:1.45;background:#e9ebef}
+@page{size:A4 landscape;margin:21mm 14mm 15mm;
+@top-left{content:"Tabel Kegiatan Harian  ·  ${cs(me.name)}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:7mm}
+@top-right{content:"Program Magang ${YR}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:7mm}
+@bottom-left{content:"PT Telkom Witel Yogya Jateng Selatan";font:7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2}
+@bottom-right{content:"Halaman " counter(page);font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#64748b}}
+@page :first{margin-top:13mm;@top-left{content:none}@top-right{content:none}}
+.tb{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;padding:10px 18px;background:#111827;color:#fff;font-size:13px}
+.tb div{flex:1}.tb b{display:block}.tb span{opacity:.75;font-size:12px}
+.tb button{border:0;border-radius:9px;padding:9px 16px;font:700 13px "Segoe UI",Arial,sans-serif;background:var(--p);color:#fff;cursor:pointer}.tb button.g{background:#374151}
+.paper{width:297mm;margin:0 auto}
+.th{display:flex;align-items:center;gap:6mm;margin-bottom:5mm}
+.lg{flex:none;width:30mm;height:21mm;background:#fff ${logo||'none'} left center/contain no-repeat}
+.tt{flex:1;border-left:1.1mm solid var(--p);padding-left:5mm}
+.tag{display:inline-block;padding:.9mm 3.5mm;background:var(--p);color:#fff;border-radius:10mm;font-size:7.5pt;font-weight:800;letter-spacing:.06em}
+.tt h1{margin-top:1.6mm;font-size:19pt;line-height:1.15;font-weight:800;color:var(--a)}
+.tt p{margin-top:1mm;font-size:8.6pt;color:#4b5563}
+.id{flex:none;display:grid;grid-template-columns:auto auto;gap:1mm 4.5mm;background:var(--pk);border-radius:3mm;padding:3mm 5mm;font-size:8.2pt;max-width:104mm}
+.id dt{color:var(--mu)}.id dd{font-weight:700;color:var(--a);overflow-wrap:anywhere}
+.sm{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;margin-bottom:5mm}
+.sm div{background:var(--pk);border-radius:3mm;padding:2.6mm 3.8mm}
+.sm b{display:block;font-size:14pt;line-height:1.1;font-weight:800;color:var(--p)}.sm span{display:block;font-size:7.4pt;color:#4b5563;margin-top:.4mm}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+thead{display:table-header-group}
+th{background:var(--p);color:#fff;font-size:7.4pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:2.7mm 2.2mm}
+th:first-child{border-radius:2.5mm 0 0 0;text-align:center}th:last-child{border-radius:0 2.5mm 0 0}
+td{padding:2mm 2.2mm;vertical-align:top;border-bottom:.3mm solid #cdd4df;overflow-wrap:anywhere}
+tbody tr:nth-child(even) td{background:#f5f7fa}
+tr{break-inside:avoid;page-break-inside:avoid}
+td.c{text-align:center}td.r,th.r{text-align:right}
+td small{display:block;font-size:7pt;color:var(--mu)}td b{white-space:nowrap}.kg b{white-space:normal}
+.kg b{font-size:9pt;color:var(--a)}.kg p{margin-top:.6mm;font-size:7.8pt;color:#4b5563;white-space:pre-wrap}.kg p.nn{color:var(--mu);font-style:italic}
+.mn{font-size:7.8pt;color:#374151;white-space:pre-wrap}
+.pv{font-weight:700}.pbar{display:block;height:1.5mm;border-radius:1mm;background:#e3e7ee;margin-top:1mm;overflow:hidden}.pbar span{display:block;height:100%;background:var(--p)}
+.bg{display:inline-block;font-size:7pt;font-weight:700;padding:.5mm 2.4mm;border-radius:10mm;white-space:nowrap}
+.bg.pending{background:#fef3c7;color:#b45309}.bg.approved{background:#dcfce7;color:#15803d}.bg.rejected{background:#fee2e2;color:#b91c1c}
+tr.tot td{background:var(--pk2) !important;font-weight:800;border-top:.5mm solid var(--p);border-bottom:0;font-size:8.6pt}
+tr.tot td:first-child{border-radius:0 0 0 2.5mm}tr.tot td:last-child{border-radius:0 0 2.5mm 0}
+.sign{margin-top:9mm;break-inside:avoid;page-break-inside:avoid;max-width:170mm;margin-left:auto}
+.sign>p{text-align:center;font-size:9pt;margin-bottom:3mm}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:20mm;text-align:center}
+.sg p{font-size:9pt;min-height:9mm}.sg .ln{height:18mm}.sg b{display:block;border-top:.3mm solid var(--a);padding-top:1.6mm;font-size:9.5pt}.sg small{display:block;color:var(--mu);font-size:7.6pt}
+.endn{margin-top:6mm;text-align:center;font-size:7pt;color:#9aa3b2}
+@media screen{body{padding:0 0 14px}.paper{background:#fff;padding:14mm 14mm 14mm;margin-bottom:14px;margin-top:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}}
+@media print{body{background:#fff}.tb{display:none}.paper{width:auto;margin:0}}`;
+  const cols=`<colgroup><col style="width:9mm"><col style="width:26mm"><col style="width:13mm"><col><col style="width:36mm"><col style="width:19mm"><col style="width:17mm"><col style="width:24mm"><col style="width:26mm">${nt?'<col style="width:52mm">':''}</colgroup>`;
+  const head=`<thead><tr><th>No</th><th>Tanggal</th><th style="text-align:center">Pukul</th><th>Kegiatan</th><th>Kategori</th><th>Kesulitan</th><th class="r">Durasi</th><th>Progres</th><th>Status</th>${nt?'<th>Catatan Mentor</th>':''}</tr></thead>`;
+  const foot=`<tr class="tot"><td colspan="6">Total · ${s.n} kegiatan · ${s.days} hari · rata-rata progres ${s.avg}%</td><td class="r">${nf(s.hrs)} jam</td><td>${s.avg}%</td><td>${s.ap} disetujui</td>${nt?'<td></td>':''}</tr>`;
+  const sm=r.sum?`<div class="sm"><div><b>${s.n}</b><span>Total Kegiatan</span></div><div><b>${nf(s.hrs)}</b><span>Total Jam</span></div><div><b>${s.days}</b><span>Hari Kegiatan</span></div><div><b>${s.ap}<small style="font-size:9pt;color:#6b7280;font-weight:600"> / ${s.n}</small></b><span>Disetujui</span></div><div><b>${s.avg}%</b><span>Rata-rata Progres</span></div></div>`:'';
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}</style></head><body>
+${o.win?`<div class="tb"><div><b>Tabel siap diunduh</b><span>Pada jendela cetak, pilih “Simpan sebagai PDF” sebagai printer/tujuan.</span></div><button onclick="window.print()">Unduh PDF</button><button class="g" onclick="window.close()">Tutup</button></div>`:''}
+<main class="paper"><header class="th"><div class="lg"></div><div class="tt"><span class="tag">PROGRAM MAGANG ${YR}</span><h1>Laporan Kegiatan Harian</h1><p>Unit Performance, Risk &amp; QoS (PRQ) · PT Telkom Witel Yogya Jateng Selatan</p></div>
+<dl class="id"><dt>Nama</dt><dd>${esc(me.name)}</dd><dt>${r.nim||r.inst?'NIM / Institusi':'Peran'}</dt><dd>${esc(r.nim||r.inst?idLine:ROLE[me.role])}</dd><dt>Mentor</dt><dd>${esc(mentor)}</dd><dt>Periode</dt><dd>${esc(perRep)}</dd></dl></header>
+${sm}
+<table>${cols}${head}<tbody>${l.map(row).join('')}${foot}</tbody></table>
+<div class="sign"><p>Yogyakarta, ${esc(printed)}</p><div class="sg"><div><p>Peserta Magang,</p><div class="ln"></div><b>${esc(me.name)}</b><small>${esc(r.nim?'NIM/NIS '+r.nim:'')}&nbsp;</small></div><div><p>Mengetahui,<br>Mentor</p><div class="ln"></div><b>${esc(mentor)}</b><small>Mentor Magang</small></div></div></div>
+<div class="endn">Dihasilkan otomatis dari Dashboard Magang PRQ · PT Telkom Witel Yogya Jateng Selatan</div></main></body></html>`;
+}
+const repAny=(r,o)=>r.fmt==='table'?repTableHTML(r,o):repHTML(r,o);
+
 function vRep(){
   const r=repS(),d=repData(r),s=repStats(d.l),has=d.l.length>0;
   const pre=[['all','Seluruh kegiatan'],['month','Bulan ini'],['last','Bulan lalu'],['week','7 hari terakhir'],['custom','Pilih tanggal sendiri']];
@@ -1354,35 +1440,38 @@ function vRep(){
   const sel=(k,o,v)=>`<select data-rep="${k}">${o.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
   const chk=(k,t)=>`<label class="rchk"><input type="checkbox" data-rep="${k}" ${r[k]?'checked':''}><span>${t}</span></label>`;
   const tpl=Object.keys(REPT).map(k=>{const t=REPT[k];return `<button type="button" class="rtp ${r.tpl===k?'on':''}" data-a="reptpl" data-v="${k}"><i style="background:linear-gradient(135deg,${t.p},${t.d})"></i><b>${t.n}</b></button>`}).join('');
+  const fm=[['full','doc','Laporan Lengkap','Ringkasan, grafik, foto'],['table','list','Tabel Simpel','Satu tabel ringkas']].map(x=>`<button type="button" class="rfm ${r.fmt===x[0]?'on':''}" data-a="repfmt" data-v="${x[0]}"><b>${ic(x[1])}${x[2]}</b><span>${x[3]}</span></button>`).join('');
+  const opts=r.fmt==='table'?chk('sum','Ringkasan singkat di atas tabel')+chk('desc','Deskripsi kegiatan')+chk('tnote','Kolom catatan mentor'):chk('sum','Ringkasan &amp; grafik')+chk('photo','Foto bukti kegiatan')+chk('note','Catatan mentor');
   return `<div class="rep"><div class="rset">
+  <div class="card"><h3>${ic('bars')} Format Laporan</h3><div class="rfms">${fm}</div></div>
   <div class="card"><h3>${ic('cal')} Periode &amp; Isi Laporan</h3>
   <label class="lb2">Periode laporan</label>${sel('pre',pre,r.pre)}
   ${r.pre==='custom'?`<div class="g2r" style="margin-top:8px"><input type="date" data-rep="from" value="${esc(r.from)}" aria-label="Dari tanggal"><input type="date" data-rep="to" value="${esc(r.to)}" aria-label="Sampai tanggal"></div>`:''}
   <label class="lb2">Status kegiatan</label>${sel('st',sts,r.st)}
-  <label class="lb2">Isi laporan</label>${chk('sum','Ringkasan &amp; grafik')}${chk('photo','Foto bukti kegiatan')}${chk('note','Catatan mentor')}
+  <label class="lb2">Isi laporan</label>${opts}
   <div class="rcnt">${ic('list')}<span>${s.n} kegiatan · ${nf(s.hrs)} jam${has?' · '+esc(fmtD(d.from))+(d.from!==d.to?' – '+esc(fmtD(d.to)):''):''}</span></div></div>
   <div class="card"><h3>${ic('star')} Tampilan Template</h3><div class="rtps">${tpl}</div>
   <label class="lb2">Asal institusi <em style="font-weight:400">(opsional)</em></label><input type="text" data-rep="inst" maxlength="80" placeholder="Contoh: Universitas Gadjah Mada" value="${esc(r.inst)}">
   <label class="lb2">NIM / NIS <em style="font-weight:400">(opsional)</em></label><input type="text" data-rep="nim" maxlength="30" placeholder="Nomor induk" value="${esc(r.nim)}"></div>
   <div class="card"><button class="btn rdl" data-a="repdl" ${has?'':'disabled'}>${ic('dl')} Unduh Laporan (PDF)</button>
-  <p class="rnote">${has?'Jendela cetak akan terbuka. Pilih <b>Simpan sebagai PDF</b>, kertas <b>A4</b>, skala <b>Default</b>, dan centang <b>Grafik latar belakang</b> agar halaman tampil penuh.':'Belum ada kegiatan pada periode ini. Ubah periode atau status di atas.'}</p></div>
+  <p class="rnote">${has?'Jendela cetak akan terbuka. Pilih <b>Simpan sebagai PDF</b>, kertas <b>A4</b>, skala <b>Default</b>, dan centang <b>Grafik latar belakang</b> agar halaman tampil penuh.'+(r.fmt==='table'?' Tabel dicetak di kertas <b>lanskap</b>.':''):'Belum ada kegiatan pada periode ini. Ubah periode atau status di atas.'}</p></div>
   </div>
   <div class="card rpv"><h3>${ic('doc')} Pratinjau Laporan</h3>${has?`<div id="repbox" class="repbox"><div id="repsc" class="repsc"><iframe id="repfr" title="Pratinjau laporan" sandbox="allow-same-origin"></iframe></div></div>`:`<div class="empty" style="padding:50px 10px;text-align:center;color:var(--mu)">Belum ada kegiatan yang cocok dengan pengaturan ini.</div>`}</div></div>`;
 }
 function repPreview(){
   const fr=$('#repfr');if(!fr||!S.me)return;
-  fr.onload=repFit;fr.srcdoc=repHTML(repS(),{lazy:true});
+  const rr=repS();fr.dataset.w=rr.fmt==='table'?1123:794;fr.onload=repFit;fr.srcdoc=repAny(rr,{lazy:true});
 }
 function repFit(){
   const box=$('#repbox'),sc=$('#repsc'),fr=$('#repfr');if(!box||!sc||!fr)return;
-  const W=794,k=Math.min(1,(box.clientWidth-24)/W);let h=0;
+  const W=+fr.dataset.w||794,k=Math.min(1,(box.clientWidth-24)/W);let h=0;
   try{h=fr.contentDocument.documentElement.scrollHeight}catch(e){}
   fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform='scale('+k+')';
   sc.style.width=Math.round(W*k)+'px';sc.style.height=Math.round(h*k)+'px';
 }
 async function repOpen(){
   const r=repS(),d=repData(r);if(!d.l.length)return toast('Belum ada kegiatan pada periode ini');
-  const html=repHTML(r,{win:true});
+  const html=repAny(r,{win:true});
   let w=null;try{w=window.open('','_blank')}catch(e){}
   toast('Menyiapkan laporan…');
   const wait=async doc=>{const t0=Date.now();while(Date.now()-t0<25000){if([...doc.images].every(i=>i.complete))break;await new Promise(z=>setTimeout(z,250))}};
@@ -1401,6 +1490,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t||!S.me)return;
   if(t.dataset.a==='repdl')repOpen();
   else if(t.dataset.a==='reptpl'){repS().tpl=t.dataset.v;repSave();render()}
+  else if(t.dataset.a==='repfmt'){repS().fmt=t.dataset.v;repSave();render()}
 });
 document.addEventListener('change',e=>{
   const t=e.target,k=t&&t.dataset&&t.dataset.rep;if(!k||!S.me)return;
