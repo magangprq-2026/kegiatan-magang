@@ -631,7 +631,7 @@ document.addEventListener('click',async e=>{
     toast(s==='approved'?'Kegiatan disetujui':'Kegiatan ditolak');
   }
   else if(a==='pw'){const v=($('#pw-'+id)||{}).value;if(!v||v.length<4)return toast('Sandi minimal 4 karakter');await S.db.doc('users/'+id).update({hash:await sha(v)});toast('Sandi diperbarui')}
-  else if(a==='del'){S.modal={cf:'user',id};render()}
+  else if(a==='del'){try{await S.db.doc('users/'+id).delete();toast('Akun dihapus')}catch(x){if(x.message!=='Dibatalkan')toast(x.message||'Gagal menghapus akun')}}
 });
 document.addEventListener('change',async e=>{
   const t=e.target;if(t.tagName!=='SELECT'||!t.dataset.a)return;
@@ -1355,82 +1355,99 @@ function repTableHTML(r,o){
   o=o||{};
   const d=repData(r),l=d.l,me=S.me,T=REPT[r.tpl]||REPT.merah,s=repStats(l),mentor=me.mentorId?uname(me.mentorId):'—';
   const mix=(x,y,t)=>{const f=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]},A=f(x),B=f(y);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-  const pk=mix(T.p,'#ffffff',.9),pk2=mix(T.p,'#ffffff',.8);
+  const pk=mix(T.p,'#ffffff',.92),pk2=mix(T.p,'#ffffff',.82);
   const logo=(getComputedStyle(document.documentElement).getPropertyValue('--logo')||'').trim();
   const printed=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   const cs=x=>String(x==null?'':x).replace(/[\\"<>\r\n]/g,' ');
   const perRep=d.from&&d.to?(d.from===d.to?fmtD(d.from):fmtD(d.from)+' – '+fmtD(d.to)):'—';
-  const idLine=[r.nim&&('NIM/NIS '+r.nim),r.inst].filter(Boolean).join('  ·  ')||'—';
+  const idLine=[r.nim&&('NIM/NIS '+r.nim),r.inst].filter(Boolean).join('  ·  ');
   const wd=x=>pDate(x).toLocaleDateString('id-ID',{weekday:'long'});
   const title='Tabel Kegiatan Harian - '+(me.name||'')+' - '+YR;
   const nt=!!r.tnote,ds=!!r.desc;
   const row=(a,i)=>{
-    const pr=a.prog!=null&&a.prog!==''?Math.max(0,Math.min(100,+a.prog||0)):null;
-    return `<tr><td class="c">${i+1}</td><td><b>${esc(fmtD(a.date))}</b><small>${esc(wd(a.date))}</small></td><td class="c">${a.ts?esc(fmtT(a.ts)):'—'}</td><td class="kg"><b>${esc(a.title)}</b>${ds&&a.desc?`<p>${esc(a.desc)}</p>`:''}${ds&&a.note?`<p class="nn">Catatan: ${esc(a.note)}</p>`:''}</td><td>${esc(a.cat||'—')}</td><td>${esc(a.level||'Sedang')}<small>${a.team&&a.team!=='individu'?'Tim':'Individu'}</small></td><td class="r">${nf(+a.hours||0)} jam</td><td>${pr!=null?`<span class="pv">${pr}%</span><span class="pbar"><span style="width:${pr}%"></span></span>`:'—'}</td><td><span class="bg ${esc(a.status)}">${esc(ST[a.status]||'')}</span></td>${nt?`<td class="mn">${a.comment?esc(a.comment):'—'}</td>`:''}</tr>`;
+    const pr=a.prog!=null&&a.prog!==''?Math.max(0,Math.min(100,+a.prog||0)):null,dt=pDate(a.date),lv=a.level||'Sedang',lc={Mudah:'lv1',Sedang:'lv2',Sulit:'lv3'}[lv]||'lv2';
+    return `<tr><td class="c"><span class="no">${i+1}</span></td>
+<td><div class="dt"><b>${dt.getDate()}</b><span>${esc(dt.toLocaleDateString('id-ID',{month:'short',year:'numeric'}))}</span></div><small>${esc(wd(a.date))}${a.ts?' · '+esc(fmtT(a.ts)):''}</small></td>
+<td class="kg"><b>${esc(a.title)}</b>${ds&&a.desc?`<p>${esc(a.desc)}</p>`:''}${ds&&a.note?`<p class="nn">Catatan: ${esc(a.note)}</p>`:''}<div class="chs">${a.cat?`<span class="ch">${esc(a.cat)}</span>`:''}<span class="ch ${lc}">${esc(lv)}</span><span class="ch">${a.team&&a.team!=='individu'?'Tim':'Individu'}</span></div>${nt&&a.comment?`<div class="mc"><b>Catatan mentor</b>${esc(a.comment)}</div>`:''}</td>
+<td><div class="hr">${nf(+a.hours||0)}<small> jam</small></div>${pr!=null?`<span class="pbar"><span style="width:${pr}%"></span></span><span class="pv">${pr}% selesai</span>`:''}</td>
+<td><span class="bg ${esc(a.status)}">${esc(ST[a.status]||'')}</span></td></tr>`;
   };
-  const tot=Math.max(1,s.n);
   const css=`
 :root{--p:${T.p};--d:${T.d};--pk:${pk};--pk2:${pk2};--a:#1f2937;--mu:#6b7280}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--a);font-size:8.6pt;line-height:1.45;background:#e9ebef}
-@page{size:A4 landscape;margin:21mm 14mm 15mm;
-@top-left{content:"Tabel Kegiatan Harian  ·  ${cs(me.name)}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:7mm}
-@top-right{content:"Program Magang ${YR}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:7mm}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--a);font-size:9pt;line-height:1.45;background:#e9ebef}
+@page{size:A4 portrait;margin:20mm 13mm 16mm;
+@top-left{content:"Tabel Kegiatan Harian  ·  ${cs(me.name)}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:6mm}
+@top-right{content:"Program Magang ${YR}";font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2;vertical-align:bottom;padding-bottom:6mm}
 @bottom-left{content:"PT Telkom Witel Yogya Jateng Selatan";font:7.5pt "Segoe UI",Arial,sans-serif;color:#9aa3b2}
 @bottom-right{content:"Halaman " counter(page);font:600 7.5pt "Segoe UI",Arial,sans-serif;color:#64748b}}
 @page :first{margin-top:13mm;@top-left{content:none}@top-right{content:none}}
 .tb{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;padding:10px 18px;background:#111827;color:#fff;font-size:13px}
 .tb div{flex:1}.tb b{display:block}.tb span{opacity:.75;font-size:12px}
 .tb button{border:0;border-radius:9px;padding:9px 16px;font:700 13px "Segoe UI",Arial,sans-serif;background:var(--p);color:#fff;cursor:pointer}.tb button.g{background:#374151}
-.paper{width:297mm;margin:0 auto}
-.th{display:flex;align-items:center;gap:6mm;margin-bottom:5mm}
-.lg{flex:none;width:30mm;height:21mm;background:#fff ${logo||'none'} left center/contain no-repeat}
-.tt{flex:1;border-left:1.1mm solid var(--p);padding-left:5mm}
-.tag{display:inline-block;padding:.9mm 3.5mm;background:var(--p);color:#fff;border-radius:10mm;font-size:7.5pt;font-weight:800;letter-spacing:.06em}
-.tt h1{margin-top:1.6mm;font-size:19pt;line-height:1.15;font-weight:800;color:var(--a)}
-.tt p{margin-top:1mm;font-size:8.6pt;color:#4b5563}
-.id{flex:none;display:grid;grid-template-columns:auto auto;gap:1mm 4.5mm;background:var(--pk);border-radius:3mm;padding:3mm 5mm;font-size:8.2pt;max-width:104mm}
-.id dt{color:var(--mu)}.id dd{font-weight:700;color:var(--a);overflow-wrap:anywhere}
-.sm{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;margin-bottom:5mm}
-.sm div{background:var(--pk);border-radius:3mm;padding:2.6mm 3.8mm}
-.sm b{display:block;font-size:14pt;line-height:1.1;font-weight:800;color:var(--p)}.sm span{display:block;font-size:7.4pt;color:#4b5563;margin-top:.4mm}
+.paper{width:210mm;margin:0 auto}
+.hd{position:relative;overflow:hidden;display:flex;align-items:center;gap:6mm;padding:6.5mm 7mm;border-radius:4.5mm;color:#fff;background:linear-gradient(120deg,var(--d),var(--p))}
+.hd:before,.hd:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.hd:before{width:58mm;height:58mm;right:-16mm;top:-26mm}.hd:after{width:30mm;height:30mm;right:34mm;bottom:-17mm;background:rgba(255,255,255,.08)}
+.lg{position:relative;z-index:1;flex:none;width:33mm;height:23mm;border-radius:3.2mm;background:#fff ${logo||'none'} center/80% no-repeat;box-shadow:0 1mm 3mm rgba(0,0,0,.18)}
+.ht{position:relative;z-index:1;flex:1}
+.tag{display:inline-block;padding:.9mm 3.4mm;background:rgba(255,255,255,.22);border-radius:10mm;font-size:7.2pt;font-weight:800;letter-spacing:.09em}
+.ht h1{margin-top:2mm;font-size:21pt;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.ht p{margin-top:1.6mm;font-size:8.6pt;opacity:.92}
+.idc{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm 3mm;margin:4mm 0}
+.idc div{background:var(--pk);border-left:1.2mm solid var(--p);border-radius:0 2.6mm 2.6mm 0;padding:2mm 3.6mm}
+.idc span{display:block;font-size:7pt;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.idc b{display:block;margin-top:.3mm;font-size:9.4pt;color:var(--a);overflow-wrap:anywhere}
+.sm{display:grid;grid-template-columns:repeat(5,1fr);gap:2.4mm;margin-bottom:4.5mm}
+.sm div{background:var(--pk);border-top:1mm solid var(--p);border-radius:0 0 2.8mm 2.8mm;padding:2.4mm 3mm;text-align:center}
+.sm b{display:block;font-size:15pt;line-height:1.1;font-weight:800;color:var(--p)}.sm span{display:block;font-size:6.9pt;color:#4b5563;margin-top:.5mm}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
 thead{display:table-header-group}
-th{background:var(--p);color:#fff;font-size:7.4pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:2.7mm 2.2mm}
-th:first-child{border-radius:2.5mm 0 0 0;text-align:center}th:last-child{border-radius:0 2.5mm 0 0}
-td{padding:2mm 2.2mm;vertical-align:top;border-bottom:.3mm solid #cdd4df;overflow-wrap:anywhere}
-tbody tr:nth-child(even) td{background:#f5f7fa}
+th{background:linear-gradient(120deg,var(--d),var(--p));color:#fff;font-size:7.2pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:2.6mm 2.2mm}
+th:first-child{border-radius:2.6mm 0 0 0;text-align:center}th:last-child{border-radius:0 2.6mm 0 0}
+td{padding:2.4mm 2.2mm;vertical-align:top;border-bottom:.3mm solid #dfe4ec;overflow-wrap:anywhere}
+tbody tr:nth-child(even) td{background:#f7f8fb}
 tr{break-inside:avoid;page-break-inside:avoid}
-td.c{text-align:center}td.r,th.r{text-align:right}
-td small{display:block;font-size:7pt;color:var(--mu)}td b{white-space:nowrap}.kg b{white-space:normal}
-.kg b{font-size:9pt;color:var(--a)}.kg p{margin-top:.6mm;font-size:7.8pt;color:#4b5563;white-space:pre-wrap}.kg p.nn{color:var(--mu);font-style:italic}
-.mn{font-size:7.8pt;color:#374151;white-space:pre-wrap}
-.pv{font-weight:700}.pbar{display:block;height:1.5mm;border-radius:1mm;background:#e3e7ee;margin-top:1mm;overflow:hidden}.pbar span{display:block;height:100%;background:var(--p)}
-.bg{display:inline-block;font-size:7pt;font-weight:700;padding:.5mm 2.4mm;border-radius:10mm;white-space:nowrap}
+td.c{text-align:center}
+.no{display:inline-block;min-width:6mm;padding:.7mm 0;border-radius:50%;background:var(--pk2);color:var(--d);font-size:7.6pt;font-weight:800;text-align:center}
+.dt{display:inline-block;text-align:center;min-width:17mm;padding:1.4mm 1mm 1.2mm;border-radius:2.4mm;background:var(--pk);border:.3mm solid var(--pk2)}
+.dt b{display:block;font-size:15pt;line-height:1;font-weight:800;color:var(--p)}.dt span{display:block;margin-top:.5mm;font-size:6.8pt;font-weight:700;color:var(--d);text-transform:uppercase;letter-spacing:.04em}
+td small{display:block;margin-top:1mm;font-size:6.9pt;color:var(--mu)}
+.kg b{font-size:9.4pt;color:var(--a)}.kg p{margin-top:.8mm;font-size:8pt;color:#4b5563;white-space:pre-wrap}.kg p.nn{color:var(--mu);font-style:italic}
+.chs{display:flex;flex-wrap:wrap;gap:1.2mm;margin-top:1.6mm}
+.ch{display:inline-block;padding:.45mm 2.2mm;border-radius:10mm;background:#eef1f6;color:#475569;font-size:6.9pt;font-weight:700}
+.ch.lv1{background:#dcfce7;color:#15803d}.ch.lv2{background:#fef3c7;color:#b45309}.ch.lv3{background:#fee2e2;color:#b91c1c}
+.mc{margin-top:1.8mm;padding:1.4mm 2.6mm;border-left:.9mm solid var(--p);background:var(--pk);border-radius:0 1.8mm 1.8mm 0;font-size:7.8pt;color:#374151;white-space:pre-wrap}.mc b{display:block;font-size:6.8pt;color:var(--d);text-transform:uppercase;letter-spacing:.05em}
+.hr{font-size:12pt;font-weight:800;color:var(--a);line-height:1.1}.hr small{display:inline;font-size:7.6pt;font-weight:600;color:var(--mu)}
+.pbar{display:block;height:1.7mm;border-radius:1mm;background:#e3e7ee;margin-top:1.8mm;overflow:hidden}.pbar span{display:block;height:100%;border-radius:1mm;background:linear-gradient(90deg,var(--d),var(--p))}
+.pv{display:block;margin-top:.8mm;font-size:7pt;font-weight:700;color:var(--d)}
+.bg{display:inline-block;font-size:7pt;font-weight:700;padding:.6mm 2.6mm;border-radius:10mm;white-space:nowrap}
 .bg.pending{background:#fef3c7;color:#b45309}.bg.approved{background:#dcfce7;color:#15803d}.bg.rejected{background:#fee2e2;color:#b91c1c}
-tr.tot td{background:var(--pk2) !important;font-weight:800;border-top:.5mm solid var(--p);border-bottom:0;font-size:8.6pt}
-tr.tot td:first-child{border-radius:0 0 0 2.5mm}tr.tot td:last-child{border-radius:0 0 2.5mm 0}
-.sign{margin-top:9mm;break-inside:avoid;page-break-inside:avoid;max-width:170mm;margin-left:auto}
-.sign>p{text-align:center;font-size:9pt;margin-bottom:3mm}
-.sg{display:grid;grid-template-columns:1fr 1fr;gap:20mm;text-align:center}
+tr.tot td{background:var(--pk2) !important;font-weight:800;border-top:.5mm solid var(--p);border-bottom:0;font-size:8.6pt;color:var(--d)}
+tr.tot td:first-child{border-radius:0 0 0 2.6mm}tr.tot td:last-child{border-radius:0 0 2.6mm 0}
+tr.tot small{margin-top:.4mm;font-weight:600}
+.sign{margin-top:9mm;break-inside:avoid;page-break-inside:avoid}
+.sign>p{text-align:right;font-size:9pt;margin-bottom:3mm}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:16mm;text-align:center}
 .sg p{font-size:9pt;min-height:9mm}.sg .ln{height:18mm}.sg b{display:block;border-top:.3mm solid var(--a);padding-top:1.6mm;font-size:9.5pt}.sg small{display:block;color:var(--mu);font-size:7.6pt}
-.endn{margin-top:6mm;text-align:center;font-size:7pt;color:#9aa3b2}
-@media screen{body{padding:0 0 14px}.paper{background:#fff;padding:14mm 14mm 14mm;margin-bottom:14px;margin-top:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}}
+.endn{margin-top:6mm;padding-top:2.4mm;border-top:.3mm dashed #cbd2de;text-align:center;font-size:7pt;color:#9aa3b2}
+@media screen{body{padding:0 0 14px}.paper{background:#fff;padding:13mm;margin-bottom:14px;margin-top:14px;box-shadow:0 4px 22px rgba(15,23,42,.18)}}
 @media print{body{background:#fff}.tb{display:none}.paper{width:auto;margin:0}}`;
-  const cols=`<colgroup><col style="width:9mm"><col style="width:26mm"><col style="width:13mm"><col><col style="width:36mm"><col style="width:19mm"><col style="width:17mm"><col style="width:24mm"><col style="width:26mm">${nt?'<col style="width:52mm">':''}</colgroup>`;
-  const head=`<thead><tr><th>No</th><th>Tanggal</th><th style="text-align:center">Pukul</th><th>Kegiatan</th><th>Kategori</th><th>Kesulitan</th><th class="r">Durasi</th><th>Progres</th><th>Status</th>${nt?'<th>Catatan Mentor</th>':''}</tr></thead>`;
-  const foot=`<tr class="tot"><td colspan="6">Total · ${s.n} kegiatan · ${s.days} hari · rata-rata progres ${s.avg}%</td><td class="r">${nf(s.hrs)} jam</td><td>${s.avg}%</td><td>${s.ap} disetujui</td>${nt?'<td></td>':''}</tr>`;
-  const sm=r.sum?`<div class="sm"><div><b>${s.n}</b><span>Total Kegiatan</span></div><div><b>${nf(s.hrs)}</b><span>Total Jam</span></div><div><b>${s.days}</b><span>Hari Kegiatan</span></div><div><b>${s.ap}<small style="font-size:9pt;color:#6b7280;font-weight:600"> / ${s.n}</small></b><span>Disetujui</span></div><div><b>${s.avg}%</b><span>Rata-rata Progres</span></div></div>`:'';
+  const cols=`<colgroup><col style="width:10mm"><col style="width:26mm"><col><col style="width:27mm"><col style="width:25mm"></colgroup>`;
+  const head=`<thead><tr><th>No</th><th>Tanggal</th><th>Kegiatan</th><th>Durasi &amp; Progres</th><th>Status</th></tr></thead>`;
+  const foot=`<tr class="tot"><td colspan="3">Total · ${s.n} kegiatan · ${s.days} hari kegiatan<small>Rata-rata progres ${s.avg}%</small></td><td>${nf(s.hrs)} jam</td><td>${s.ap} disetujui</td></tr>`;
+  const sm=r.sum?`<div class="sm"><div><b>${s.n}</b><span>Total Kegiatan</span></div><div><b>${nf(s.hrs)}</b><span>Total Jam</span></div><div><b>${s.days}</b><span>Hari Kegiatan</span></div><div><b>${s.ap}<small style="display:inline;font-size:8.6pt;color:#6b7280;font-weight:600"> / ${s.n}</small></b><span>Disetujui</span></div><div><b>${s.avg}%</b><span>Rata-rata Progres</span></div></div>`:'';
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}</style></head><body>
 ${o.win?`<div class="tb"><div><b>Tabel siap diunduh</b><span>Pada jendela cetak, pilih “Simpan sebagai PDF” sebagai printer/tujuan.</span></div><button onclick="window.print()">Unduh PDF</button><button class="g" onclick="window.close()">Tutup</button></div>`:''}
-<main class="paper"><header class="th"><div class="lg"></div><div class="tt"><span class="tag">PROGRAM MAGANG ${YR}</span><h1>Laporan Kegiatan Harian</h1><p>Unit Performance, Risk &amp; QoS (PRQ) · PT Telkom Witel Yogya Jateng Selatan</p></div>
-<dl class="id"><dt>Nama</dt><dd>${esc(me.name)}</dd><dt>${r.nim||r.inst?'NIM / Institusi':'Peran'}</dt><dd>${esc(r.nim||r.inst?idLine:ROLE[me.role])}</dd><dt>Mentor</dt><dd>${esc(mentor)}</dd><dt>Periode</dt><dd>${esc(perRep)}</dd></dl></header>
+<main class="paper"><header class="hd"><div class="lg"></div><div class="ht"><span class="tag">PROGRAM MAGANG ${YR}</span><h1>Laporan Kegiatan Harian</h1><p>Unit Performance, Risk &amp; QoS (PRQ) · PT Telkom Witel Yogya Jateng Selatan</p></div></header>
+<section class="idc"><div><span>Nama</span><b>${esc(me.name)}</b></div><div><span>${r.nim||r.inst?'NIM / Institusi':'Peran'}</span><b>${esc(r.nim||r.inst?idLine:ROLE[me.role])}</b></div><div><span>Mentor</span><b>${esc(mentor)}</b></div><div><span>Periode laporan</span><b>${esc(perRep)}</b></div></section>
 ${sm}
 <table>${cols}${head}<tbody>${l.map(row).join('')}${foot}</tbody></table>
 <div class="sign"><p>Yogyakarta, ${esc(printed)}</p><div class="sg"><div><p>Peserta Magang,</p><div class="ln"></div><b>${esc(me.name)}</b><small>${esc(r.nim?'NIM/NIS '+r.nim:'')}&nbsp;</small></div><div><p>Mengetahui,<br>Mentor</p><div class="ln"></div><b>${esc(mentor)}</b><small>Mentor Magang</small></div></div></div>
 <div class="endn">Dihasilkan otomatis dari Dashboard Magang PRQ · PT Telkom Witel Yogya Jateng Selatan</div></main></body></html>`;
 }
+
 const repAny=(r,o)=>r.fmt==='table'?repTableHTML(r,o):repHTML(r,o);
 
 function vRep(){
@@ -1440,7 +1457,7 @@ function vRep(){
   const sel=(k,o,v)=>`<select data-rep="${k}">${o.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
   const chk=(k,t)=>`<label class="rchk"><input type="checkbox" data-rep="${k}" ${r[k]?'checked':''}><span>${t}</span></label>`;
   const tpl=Object.keys(REPT).map(k=>{const t=REPT[k];return `<button type="button" class="rtp ${r.tpl===k?'on':''}" data-a="reptpl" data-v="${k}"><i style="background:linear-gradient(135deg,${t.p},${t.d})"></i><b>${t.n}</b></button>`}).join('');
-  const fm=[['full','doc','Laporan Lengkap','Ringkasan, grafik, foto'],['table','list','Tabel Simpel','Satu tabel ringkas']].map(x=>`<button type="button" class="rfm ${r.fmt===x[0]?'on':''}" data-a="repfmt" data-v="${x[0]}"><b>${ic(x[1])}${x[2]}</b><span>${x[3]}</span></button>`).join('');
+  const fm=[['full','doc','Laporan Lengkap','Ringkasan, grafik, foto'],['table','list','Tabel Simpel','Tabel vertikal yang rapi']].map(x=>`<button type="button" class="rfm ${r.fmt===x[0]?'on':''}" data-a="repfmt" data-v="${x[0]}"><b>${ic(x[1])}${x[2]}</b><span>${x[3]}</span></button>`).join('');
   const opts=r.fmt==='table'?chk('sum','Ringkasan singkat di atas tabel')+chk('desc','Deskripsi kegiatan')+chk('tnote','Kolom catatan mentor'):chk('sum','Ringkasan &amp; grafik')+chk('photo','Foto bukti kegiatan')+chk('note','Catatan mentor');
   return `<div class="rep"><div class="rset">
   <div class="card"><h3>${ic('bars')} Format Laporan</h3><div class="rfms">${fm}</div></div>
@@ -1454,13 +1471,13 @@ function vRep(){
   <label class="lb2">Asal institusi <em style="font-weight:400">(opsional)</em></label><input type="text" data-rep="inst" maxlength="80" placeholder="Contoh: Universitas Gadjah Mada" value="${esc(r.inst)}">
   <label class="lb2">NIM / NIS <em style="font-weight:400">(opsional)</em></label><input type="text" data-rep="nim" maxlength="30" placeholder="Nomor induk" value="${esc(r.nim)}"></div>
   <div class="card"><button class="btn rdl" data-a="repdl" ${has?'':'disabled'}>${ic('dl')} Unduh Laporan (PDF)</button>
-  <p class="rnote">${has?'Jendela cetak akan terbuka. Pilih <b>Simpan sebagai PDF</b>, kertas <b>A4</b>, skala <b>Default</b>, dan centang <b>Grafik latar belakang</b> agar halaman tampil penuh.'+(r.fmt==='table'?' Tabel dicetak di kertas <b>lanskap</b>.':''):'Belum ada kegiatan pada periode ini. Ubah periode atau status di atas.'}</p></div>
+  <p class="rnote">${has?'Jendela cetak akan terbuka. Pilih <b>Simpan sebagai PDF</b>, kertas <b>A4</b>, skala <b>Default</b>, dan centang <b>Grafik latar belakang</b> agar halaman tampil penuh.'+(r.fmt==='table'?' Tabel dicetak di kertas <b>potret (vertikal)</b>.':''):'Belum ada kegiatan pada periode ini. Ubah periode atau status di atas.'}</p></div>
   </div>
   <div class="card rpv"><h3>${ic('doc')} Pratinjau Laporan</h3>${has?`<div id="repbox" class="repbox"><div id="repsc" class="repsc"><iframe id="repfr" title="Pratinjau laporan" sandbox="allow-same-origin"></iframe></div></div>`:`<div class="empty" style="padding:50px 10px;text-align:center;color:var(--mu)">Belum ada kegiatan yang cocok dengan pengaturan ini.</div>`}</div></div>`;
 }
 function repPreview(){
   const fr=$('#repfr');if(!fr||!S.me)return;
-  const rr=repS();fr.dataset.w=rr.fmt==='table'?1123:794;fr.onload=repFit;fr.srcdoc=repAny(rr,{lazy:true});
+  const rr=repS();fr.dataset.w=794;fr.onload=repFit;fr.srcdoc=repAny(rr,{lazy:true});
 }
 function repFit(){
   const box=$('#repbox'),sc=$('#repsc'),fr=$('#repfr');if(!box||!sc||!fr)return;
@@ -1505,6 +1522,66 @@ document.addEventListener('input',e=>{
 });
 window.addEventListener('resize',()=>{clearTimeout(repT);repT=setTimeout(repFit,120)});
 {const _r=render;render=function(){const x=_r.apply(this,arguments);if(S.ready&&S.me&&S.view==='rep')repPreview();return x}}
+
+
+/* ---------- Konfirmasi kata sandi Admin untuk kelola akun ---------- */
+function askPw(desc,o,run){
+  return new Promise((ok,no)=>{
+    const old=document.getElementById('pwov');if(old)old.remove();
+    const d=document.createElement('div');d.id='pwov';d.className='mdl';d.style.zIndex=90;
+    d.innerHTML=`<div class="card mb" style="max-width:430px;text-align:center"><div class="mh">🔐</div><h2>${o.danger?'Konfirmasi Hapus Akun':'Konfirmasi Kata Sandi'}</h2><p class="sub" style="margin:4px 0 12px">${desc}</p>
+<form id="pwf" autocomplete="off"><label style="text-align:left">Masukkan kata sandi Admin Anda untuk melanjutkan</label><input id="pwi" type="password" required autocomplete="current-password" placeholder="Kata sandi Admin"><div class="err" id="pwe" style="text-align:left;min-height:20px"></div>
+<div class="rb" style="justify-content:center"><button type="button" class="btn gh" id="pwc">Batal</button><button class="btn ${o.danger?'er':''}" id="pwok">${o.btn||'Konfirmasi'}</button></div></form></div>`;
+    document.body.appendChild(d);
+    const inp=d.querySelector('#pwi'),er=d.querySelector('#pwe'),b=d.querySelector('#pwok');
+    const cancel=()=>{d.remove();render();no(new Error('Dibatalkan'))};
+    d.querySelector('#pwc').onclick=cancel;
+    d.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+    d.querySelector('#pwf').onsubmit=async e=>{
+      e.preventDefault();er.textContent='';b.disabled=true;
+      try{
+        const h=await sha(inp.value);window.__adminPw=h;const p=run();window.__adminPw=null;
+        const r=await p;d.remove();ok(r);
+      }catch(x){
+        window.__adminPw=null;b.disabled=false;
+        if(/kata sandi salah/i.test(x.message||'')){er.textContent='Kata sandi salah. Coba lagi.';inp.value='';inp.focus()}
+        else{d.remove();render();no(x)}
+      }
+    };
+    setTimeout(()=>inp.focus(),30);
+  });
+}
+function guardDb(db){
+  const R={intern:'Peserta Magang',mentor:'Mentor',admin:'Admin'};
+  const U=id=>S.users.find(x=>x.id===id)||{};
+  const B=t=>`<b>${esc(t)}</b>`;
+  const need=()=>S.me&&S.me.role==='admin';
+  const what=(id,d)=>{
+    const u=U(id),n=B(u.name||'akun ini'),p=[];
+    if('hash' in d)p.push('Mengatur ulang kata sandi '+n);
+    if('role' in d)p.push('Mengubah peran '+n+' menjadi '+B(R[d.role]||d.role));
+    if('mentorId' in d)p.push('Mengubah mentor '+n+' menjadi '+B(d.mentorId?(U(d.mentorId).name||'-'):'tanpa mentor'));
+    if('pStart' in d)p.push('Mengubah tanggal mulai magang '+n+' menjadi '+B(d.pStart?fmtD(d.pStart):'kosong'));
+    if('pEnd' in d)p.push('Mengubah tanggal selesai magang '+n+' menjadi '+B(d.pEnd?fmtD(d.pEnd):'kosong'));
+    if('name' in d)p.push('Mengubah nama akun '+n);
+    return (p.join('.<br>')||'Mengubah data akun '+n)+'.';
+  };
+  return {__g:1,
+    collection(n){
+      const c=db.collection(n);if(n!=='users')return c;
+      return Object.assign({},c,{add:d=>need()?askPw(`Menambah akun baru ${B(d.name)} (@${esc(d.username)}) sebagai ${B(R[d.role]||d.role)}.`,{btn:'Tambah akun'},()=>c.add(d)):c.add(d)});
+    },
+    doc(path){
+      const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1),r=db.doc(path);
+      if(col!=='users')return r;
+      return Object.assign({},r,{
+        update:d=>(!need()||(id===S.me.id&&Object.keys(d).every(k=>k==='photo')))?r.update(d):askPw(what(id,d),{btn:'Simpan perubahan'},()=>r.update(d)),
+        delete:()=>need()?askPw(`Menghapus akun ${B(U(id).name||'ini')} (@${esc(U(id).username||'')}). Akun tidak dapat masuk lagi dan tindakan ini <b>tidak dapat dibatalkan</b>.`,{danger:1,btn:'Ya, hapus akun'},()=>r.delete()):r.delete()
+      });
+    }
+  };
+}
+(()=>{let _db=null;Object.defineProperty(S,'db',{configurable:true,enumerable:true,get:()=>_db,set:v=>{_db=v&&!v.__g?guardDb(v):v}})})();
 
 boot();
 </script>

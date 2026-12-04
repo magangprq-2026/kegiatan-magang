@@ -57,3 +57,7 @@ di pesan kegiatan. Bot membalas tombol **🌐 Buka di Browser**; dashboard terbu
   Opsional: isi `APP_URL` (mis. `https://magang.contoh.com`) di Environment Variables bila memakai domain sendiri.
 - Telegram dapat membuka tautan di browser internalnya (pengaturan "Open links in in-app browser" di Telegram). Untuk browser biasa,
   matikan opsi itu atau pilih "Buka di browser" dari menu ⋮ pada halaman.
+
+## Keamanan kelola akun (konfirmasi kata sandi Admin)
+Menambah, mengubah (peran, mentor, periode, reset sandi), dan menghapus akun mewajibkan Admin memasukkan ulang **kata sandinya** di popup.
+Pemeriksaan dilakukan **di server** (`lib/service.js`), jadi tidak bisa dilewati lewat API. Ganti foto profil sendiri tidak memerlukan sandi.

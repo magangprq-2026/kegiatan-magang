@@ -6,8 +6,8 @@ export default async function handler(req, res) {
   try {
     const me = await currentUser(req);
     if (!me) return res.status(401).json({ error: 'Sesi berakhir. Silakan masuk lagi.' });
-    const { op, col, id, data } = req.body || {};
-    res.status(200).json(await perform(me, op, col, id, data));
+    const { op, col, id, data, pw } = req.body || {};
+    res.status(200).json(await perform(me, op, col, id, data, pw));
   } catch (e) {
     const s = e.status || 500;
     if (s === 500) console.error(e);

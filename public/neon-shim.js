@@ -58,7 +58,7 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
   }
 
-  function write(body) { return api('/api/write', body).then(function (r) { return poll(true).then(function () { return r; }); }); }
+  function write(body) { if (window.__adminPw) body.pw = window.__adminPw; return api('/api/write', body).then(function (r) { return poll(true).then(function () { return r; }); }); }
 
   var db = {
     collection: function (name) {
