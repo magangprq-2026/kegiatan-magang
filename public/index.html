@@ -768,8 +768,8 @@ document.addEventListener('submit',async e=>{
   }catch(x){if(btn)btn.disabled=false;toast(x.message||'Gagal menyimpan perubahan')}
 });
 function ann(){
-  const all=S.ann.slice().sort((x,y)=>y.ts-x.ts),ad=S.me.role==='admin',l=all.slice(0,20);
-  const right=`<div style="display:flex;gap:8px">${ad?`<button class="btn gh sm" data-a="annform">${S.annF?'Tutup':'+ Tambah'}</button>`:''}</div>`;
+  const all=S.ann.slice().sort((x,y)=>y.ts-x.ts),ad=S.me.role==='admin',ex=S.annAll!==false,l=ex?all.slice(0,20):all.slice(0,1);
+  const right=`<div style="display:flex;gap:8px">${ad?`<button class="btn gh sm" data-a="annform">${S.annF?'Tutup':'+ Tambah'}</button>`:''}${all.length>1?`<button class="btn gh sm" data-a="annall">${ex?'Ringkas':'Lihat Semua →'}</button>`:''}</div>`;
   const fresh=!all.length||Date.now()-all[0].ts<6048e5;
   return `<div class="card annc">${ch('mega',fresh?'Pengumuman Terbaru':'Pengumuman Sebelumnya',right)}
   ${ad&&S.annF?`<form data-f="ann"><input name="t" placeholder="Judul" required><textarea name="b" placeholder="Isi pengumuman" style="min-height:60px;margin-top:8px" required></textarea>${S.assets?`<div class="annup"><label class="btn gh sm ic" for="annf">${ic('upload')}Tambah foto</label><input type="file" id="annf" accept="image/jpeg,image/png" hidden><span class="hint">JPG / PNG, maks. 10 MB (opsional)</span></div><div id="annpv">${annPvHTML()}</div>`:''}<button class="btn sm" style="margin-top:8px">Terbitkan</button></form>`:''}
@@ -779,7 +779,7 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
   if(a==='cal'){let m=S.cal.m+ +t.dataset.v,y=S.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cal={y,m};render()}
   else if(a==='annform'){S.annF=!S.annF;S.annFile=null;S.annPv='';if(S.annF)annEReset();render()}
-  else if(a==='annall'){S.annAll=!S.annAll;render()}
+  else if(a==='annall'){S.annAll=S.annAll===false;render()}
   else if(a==='dinfo'){S.dinfo=!S.dinfo;render()}
   else if(a==='annrm'){S.modal={cf:'ann',id:t.dataset.id};render()}
   else if(a==='note'){const x=S.acts.find(k=>k.id===t.dataset.id),c=($('#c-'+t.dataset.id)||{}).value||'';t.disabled=true;await S.db.doc('acts/'+t.dataset.id).update({comment:c,reviewedAt:Date.now()});await notify(x.internId,`Mentor memperbarui catatan pada kegiatan “${x.title}”`);toast('Catatan disimpan')}
