@@ -45,6 +45,13 @@ rincian kegiatan (sama seperti di dashboard) beserta foto/video dokumentasinya. 
    (Atau kirim `/start KODE` ke bot. Kode berlaku 10 menit.)
 5. Catatan mentor lewat Telegram: tekan **Beri / ubah catatan**, lalu **balas (reply)** pesan yang muncul.
 
+**Peserta Magang** juga bisa menghubungkan Telegram (klik nama/foto → **Hubungkan Telegram**) dan akan menerima notifikasi:
+- ✅ saat kegiatan yang ia kirim berhasil terkirim (menunggu mentor),
+- ✅ / ❌ saat mentor menyetujui atau menolak (lewat dashboard maupun lewat tombol di Telegram),
+- 💬 saat mentor memberi atau mengubah catatan.
+
+Peserta tidak mendapat tautan masuk tanpa login (`/dashboard` hanya untuk Mentor dan Admin).
+
 Tidak ada tabel baru: data tautan disimpan di tabel `docs` (koleksi `tg` dan `tgcode`) dan tidak pernah dikirim ke browser.
 
 ### Buka dashboard dari Telegram (di browser, tanpa login)

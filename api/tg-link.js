@@ -9,7 +9,6 @@ export default async function handler(req, res) {
   try {
     const me = await currentUser(req);
     if (!me) return res.status(401).json({ error: 'Sesi berakhir. Silakan masuk lagi.' });
-    if (!['mentor', 'admin'].includes(me.role)) return res.status(403).json({ error: 'Hanya untuk Mentor dan Admin' });
     const a = (req.body || {}).action, bot = process.env.TELEGRAM_BOT_USERNAME || '';
     const enabled = !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_WEBHOOK_SECRET && bot);
 
